@@ -1,4 +1,4 @@
-Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one DUT and BeagleBone Black:
+Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
 * [Set up BeagleBone Black filesystem on a PC](#setting-up-beaglebone-black-filesystem)
@@ -7,6 +7,15 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 * [Using DAFT software](#using-daft)
 
 ## Required hardware
+
+* BeagleBone Black
+* USB to USB-mini cable (should come with BBB)
+* USB to serial (recommended for debugging BBB/DUT or for recording serial from DUT)
+* Device to test with Joule/Minnowboard MAX/Turbot
+* Power supplies for BBB and DUT
+* GPIO controllable relay
+
+At the time of writing only Joule and Minnowboard MAX/Turbot are supported as device under test (DUT) but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
 ## Setting up BeagleBone Black filesystem
 
