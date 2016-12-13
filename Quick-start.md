@@ -4,8 +4,8 @@ _Completed DAFT hardware setup._
 Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
-* [Set up BeagleBone Black filesystem on a PC](#setting-up-beaglebone-black-filesystem)
-* [Configure nfs server, tftp server and dnsmasq on the PC](#configuring-required-services-on-a-PC)
+* [Set up BeagleBone Black filesystem on a PC](#setting-up-beaglebone-black-filesystem-on-a-pc)
+* [Configure nfs server, tftp server and dnsmasq on the PC](#configuring-required-services-on-the-PC)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
 
@@ -26,9 +26,9 @@ _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as device under test (DUT) but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
-## Setting up BeagleBone Black filesystem
+## Setting up BeagleBone Black filesystem on a PC
 
-## Configuring required services on a PC
+## Configuring required services on the PC
 
 ## Setting up hardware
 
