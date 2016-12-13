@@ -8,26 +8,46 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 
 ## Required hardware
 
-
+a
+a
+a
+a
+a
+a
 
 
 ## Setting up BeagleBone Black filesystem
 
 
-
+a
+a
+a
+a
+a
+a
 
 ## Configuring required services on a PC
 
 
 
 
-
+a
+a
+a
+a
+a
+a
 
 
 ## Setting up hardware
 
 
-
+a
+a
+a
+a
+a
+a
 
 
 
