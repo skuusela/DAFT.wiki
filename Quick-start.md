@@ -6,12 +6,12 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 * Set up the hardware
 * Using DAFT software
 
-# Required hardware
+## Required hardware
 
-# Setting up BeagleBone Black filesystem
+## Setting up BeagleBone Black filesystem
 
-# Configuring required services on a PC
+## Configuring required services on a PC
 
-# Setting up hardware
+## Setting up hardware
 
-# Using DAFT
+## Using DAFT
