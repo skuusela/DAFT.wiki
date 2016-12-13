@@ -22,7 +22,7 @@ _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5
 * USB to USB-mini cable (should come with BBB)
 * USB-serial cable (recommended for debugging BBB/DUT or for recording serial data from DUT)
 * Device to test with: Joule or Minnowboard MAX/Turbot
-* If DUT is Minnowboard, micro SD card or USB stick is required so testable image can be flashed to it
+* If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
 * GPIO controllable relay and 3 dupont cables to connect it to BBB
 * Barrel jack extension cable (so you don't have to cut power supply cable)
