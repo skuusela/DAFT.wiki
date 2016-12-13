@@ -13,6 +13,7 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup_numbered.jpg?raw=true)
 _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5.Ethernet cable 6.BBB power supply 7.DUT power supply 8.Power jack extension cable 9.Relay 10.Dupont cables 11.DUT (Minnowboard MAX) 12.Micro SD card_
 
+* PC with 2 network interfaces
 * BeagleBone Black
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
