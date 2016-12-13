@@ -6,8 +6,8 @@ TODO: Short description of how DAFT works
 Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
-* [Set up BeagleBone Black filesystem on a PC](#setting-up-beaglebone-black-filesystem-on-a-pc)
-* [Configure nfs server, tftp server and dnsmasq on the PC](#configuring-required-services-on-the-PC)
+* [Configure nfs server, tftp server and dnsmasq on the PC](#configuring-required-services-on-a-pc)
+* [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
 
@@ -15,7 +15,7 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup_numbered.jpg?raw=true)
 _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5.Ethernet cable 6.BBB power supply 7.DUT power supply 8.Power jack extension cable 9.Relay 10.Dupont cables 11.DUT (Minnowboard MAX) 12.Micro SD card_
 
-* PC with 2 network interfaces
+* PC preferably with 2 network interfaces and Ubuntu (other distros should work also)
 * BeagleBone Black
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
@@ -29,9 +29,35 @@ _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
-## Setting up BeagleBone Black filesystem on a PC
 
-## Configuring required services on the PC
+## Configuring required services on Ubuntu PC
+
+First install dnsmasq and packages required for tftp and nfs server:
+* sudo apt install dnsmasq xinetd tftpd tftp nfs-kernel-server
+
+Configure the secondary network interface to have static ip '192.168.30.1'. Use 'ifconfig' to determine which one is the secondary network interface. Add following lines to '/etc/network/interfaces' and use the previously determined network interface instead of 'eth1' if needed:
+* auto eth1
+* iface eth1 inet static
+*    address 192.168.30.1
+*    netmask 255.255.255.0
+*    network 192.168.0.0
+*    gateway 192.168.0.1
+
+
+Configure dnsmasq by adding 'interface=eth1' and 'dhcp-range=192.168.30.2,192.168.30.254,10m' lines to dnsmasq.conf (again instead of 'eth1' use your secondary network interface name):
+* `sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'`
+* `sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'`
+
+## Setting up BeagleBone Black filesystem on the PC
+TODO: Make scrpit/guide on how to make one from scratch
+
+Download ready made BBB filesystem and extract it to root:
+* `cd /`
+* `sudo wget address-to-bbb-fs`
+* `sudo tar -xzvf bbb_nfs.tar.gz`
+
+Choose nfs workspace folder that BBB can use to write logs to and also gets the image to be tested from. Change '/home/tester/' in the BBB filesystem fstab file to that one:
+* `sudo vim /daft/bbb_fs/etc/fstab`
 
 ## Setting up hardware
 
