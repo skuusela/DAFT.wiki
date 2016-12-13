@@ -4,14 +4,33 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 * Set up BeagleBone Black filesystem on a PC
 * Configure nfs server, tftp server and dnsmasq on the PC
 * Set up the hardware
-* Using DAFT software
+* [Using DAFT software](##Using DAFT)
 
 ## Required hardware
 
+
+
+
 ## Setting up BeagleBone Black filesystem
+
+
+
 
 ## Configuring required services on a PC
 
+
+
+
+
+
+
 ## Setting up hardware
+
+
+
+
+
+
+
 
 ## Using DAFT
