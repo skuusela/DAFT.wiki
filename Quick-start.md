@@ -27,7 +27,7 @@ _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5
 * GPIO controllable relay and 3 dupont cables to connect it to BBB
 * Barrel jack extension cable (so you don't have to cut power supply cable)
 
-At the time of writing only Joule and Minnowboard MAX/Turbot are supported as device under test (DUT) but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
+At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
 ## Setting up BeagleBone Black filesystem on a PC
 
