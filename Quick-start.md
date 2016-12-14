@@ -78,7 +78,7 @@ sudo systemctl restart dnsmasq
 sudo systemctl enable dnsmasq
 ```
 
-### Tftp server
+### TFTP server
 First install required packages:
 ```
 sudo apt install xinetd tftpd tftp
@@ -104,7 +104,7 @@ Restart xinetd service:
 ```
 sudo systemctl restart xinetd
 ```
-### Nfs server
+### NFS server
 First install nfs-kernel-server:
 ```
 sudo apt install nfs-kernel-server
