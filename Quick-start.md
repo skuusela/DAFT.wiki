@@ -1,6 +1,13 @@
-# Overview
+## Overview
 DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
+## How it works
+At the highest level DAFT is called from the command line with device type and image file to be tested as its arguments:
+```
+daft joule os-image.img
+```
+After that DAFT will procede to flash the image 
+## Creating DAFT setup
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
 _Completed DAFT hardware setup._
 
@@ -24,7 +31,7 @@ List of hardware needed for DAFT setup:
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
 * USB to USB-mini cable (should come with BBB)
-* USB-serial cable (recommended for debugging BBB/DUT or for recording serial data from DUT)
+* [USB-serial cable](#daft-hardware-images) (recommended for debugging BBB/DUT or for recording serial data from DUT)
 * Device to test with: Joule or Minnowboard MAX/Turbot
 * If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
@@ -79,3 +86,10 @@ sudo vim /daft/bbb_fs/etc/fstab
 ## Setting up hardware
 
 ## Using DAFT
+
+### DAFT hardware images
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/usb_serial_cable.jpg?raw=true)
+_USB-serial cable._
+
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/relays.jpg?raw=true)
+_Examples of the types of relays that work with BBB._
