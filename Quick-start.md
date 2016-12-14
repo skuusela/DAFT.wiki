@@ -1,7 +1,9 @@
+# Overview
+DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
+
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
 _Completed DAFT hardware setup._
 
-TODO: Short description of how DAFT works
 
 Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
