@@ -167,6 +167,7 @@ sudo dd if=<b>bone-debian</b>.img of=/dev/sd<b>X</b> bs=8M status=progress
 
 _Wiring diagram for hardware._
 
+After everything else has been done hardware can be set up according to the picture above.
 ## Using DAFT
 
 ## DAFT hardware images
