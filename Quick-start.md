@@ -1,12 +1,12 @@
 ## Overview
-DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
+DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
 ## How it works
 At the highest level DAFT is called from the command line with device type and image file to be tested as its arguments:
 ```
 daft joule os-image.img
 ```
-After that DAFT will procede to flash the image 
+DAFT will then procede to flash the image to the device. After that has been done successfully the new image is booted and tests are executed. Tests aren't strictly part of DAFT but rather DAFT includes tools and libraries to interact with the device so own tests can be written. 
 ## Creating DAFT setup
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
 _Completed DAFT hardware setup._
