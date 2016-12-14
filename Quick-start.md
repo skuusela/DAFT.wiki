@@ -15,7 +15,9 @@ Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) set
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup_numbered.jpg?raw=true)
 _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5.Ethernet cable 6.BBB power supply 7.DUT power supply 8.Power jack extension cable 9.Relay 10.Dupont cables 11.DUT (Minnowboard MAX) 12.Micro SD card_
 
-* PC preferably with 2 network interfaces and Ubuntu (other distros should work also)
+List of hardware needed for DAFT setup:
+
+* PC preferably with 2 network interfaces and Ubuntu (other distros should work fine also)
 * BeagleBone Black
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
@@ -33,31 +35,44 @@ At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DU
 ## Configuring required services on Ubuntu PC
 
 First install dnsmasq and packages required for tftp and nfs server:
-* sudo apt install dnsmasq xinetd tftpd tftp nfs-kernel-server
+```
+sudo apt install dnsmasq xinetd tftpd tftp nfs-kernel-server
+```
 
-Configure the secondary network interface to have static ip '192.168.30.1'. Use 'ifconfig' to determine which one is the secondary network interface. Add following lines to '/etc/network/interfaces' and use the previously determined network interface instead of 'eth1' if needed:
-* auto eth1
-* iface eth1 inet static
-*    address 192.168.30.1
-*    netmask 255.255.255.0
-*    network 192.168.0.0
-*    gateway 192.168.0.1
+Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Add following lines to `/etc/network/interfaces` and use the previously determined network interface instead of _eth1_ if needed (first remove other _eth1_ settings):
+```Bash
+sudo vim /etc/network/interfaces
+```
+```
+auto eth1
+iface eth1 inet static
+   address 192.168.30.1
+   netmask 255.255.255.0
+   network 192.168.0.0
+   gateway 192.168.0.1
+```
 
 
-Configure dnsmasq by adding 'interface=eth1' and 'dhcp-range=192.168.30.2,192.168.30.254,10m' lines to dnsmasq.conf (again instead of 'eth1' use your secondary network interface name):
-* `sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'`
-* `sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'`
+Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.168.30.254,10m `lines to dnsmasq.conf (again instead of _eth1_ use your secondary network interface name):
+```Bash
+sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'
+sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'
+```
 
 ## Setting up BeagleBone Black filesystem on the PC
 TODO: Make scrpit/guide on how to make one from scratch
 
 Download ready made BBB filesystem and extract it to root:
-* `cd /`
-* `sudo wget address-to-bbb-fs`
-* `sudo tar -xzvf bbb_nfs.tar.gz`
+```
+cd /
+sudo wget address-to-bbb-fs
+sudo tar -xzvf bbb_nfs.tar.gz
+```
 
-Choose nfs workspace folder that BBB can use to write logs to and also gets the image to be tested from. Change '/home/tester/' in the BBB filesystem fstab file to that one:
-* `sudo vim /daft/bbb_fs/etc/fstab`
+Choose nfs workspace folder that BBB can use to write logs to and also gets the image to be tested from. Change _/home/tester/_ in the BBB filesystem fstab file to that one:
+```
+sudo vim /daft/bbb_fs/etc/fstab
+```
 
 ## Setting up hardware
 
