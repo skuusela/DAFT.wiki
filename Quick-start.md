@@ -125,7 +125,7 @@ Choose a user that DAFT will be used with and find it's ID (uid) and group ID nu
 ```
 id <user>
 ```
-Choose a workspace folder that BBB will use to get the image to flash and also write logs to. It could be just your chosen users home folder or some other separate folder which the user has permission to write to. Modify `/etc/exports` to include the chosen workspace folder, `/daft/bbb_fs` and `/daft/support_img`. Also change _anonuid_ and _anongid_ numbers to match the chosen users uid and:
+Choose a workspace folder that BBB will use to get the image to flash and also write logs to. It could be just your chosen users home folder or some other separate folder which the user has permission to write to. Add lines to `/etc/exports` to include the chosen workspace folder, _/daft/bbb_fs_ and _/daft/support_img_. Also change _anonuid_ and _anongid_ numbers to match the chosen user:
 ```
 sudo vim /etc/exports
 ```
@@ -134,9 +134,11 @@ sudo vim /etc/exports
 /daft/support_img 192.168.0.0/16(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
 /daft/bbb_fs 192.168.0.0/16(crossmnt,ro,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
 </pre>
-Put changes in effect:
+Put changes in effect and restart and enable nfs-kernel-server:
 ```
 sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+sudo systemctl enable nfs-kernel-server
 ```
 ## Setting up hardware
 
