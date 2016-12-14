@@ -67,7 +67,10 @@ Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.16
 sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'
 sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'
 ```
+Start and enable dnsmasq so it automatically starts after reboot:
+```
 
+```
 ## Setting up BeagleBone Black filesystem on the PC
 TODO: Make scrpit/guide on how to make one from scratch
 
