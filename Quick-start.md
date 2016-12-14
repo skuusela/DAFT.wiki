@@ -141,7 +141,8 @@ sudo systemctl restart nfs-kernel-server
 sudo systemctl enable nfs-kernel-server
 ```
 ## Setting up hardware
-
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
+_Wiring diagram for hardware._
 ## Using DAFT
 
 ### DAFT hardware images
