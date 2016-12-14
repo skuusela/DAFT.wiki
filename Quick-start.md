@@ -15,7 +15,7 @@ _Completed DAFT hardware setup._
 Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
-* [Configure nfs server, tftp server and dnsmasq on the PC](#configuring-required-services-on-a-pc)
+* [Configure secondary ethernet interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
 * [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
@@ -26,7 +26,8 @@ _1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5
 
 List of hardware needed for DAFT setup:
 
-* PC preferably with 2 network interfaces and Ubuntu (other distros should work fine also)
+* PC preferably with Ubuntu (other distros should work also but guide is written for Ubuntu)
+* Secondary ethernet interface for PC (easiest option is USB ethernet adapter, cheapest is PCI network card)
 * BeagleBone Black
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
@@ -35,20 +36,16 @@ List of hardware needed for DAFT setup:
 * Device to test with: Joule or Minnowboard MAX/Turbot
 * If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
-* GPIO controllable relay and 3 dupont cables to connect it to BBB
+* [GPIO controllable relay](#daft-hardware-images) and 3 dupont cables to connect it to BBB
 * Barrel jack extension cable (so you don't have to cut power supply cable)
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
+## Configuring Ubuntu PC
+There are few different ways to do everything but the end goal is to have static ip address on the secondary network interface (_192.168.30.1_) and to have DHCP, TFTP and NFS server running on that network. On different distro you might have to do things differently.
 
-## Configuring required services on Ubuntu PC
-
-First install dnsmasq and packages required for tftp and nfs server:
-```
-sudo apt install dnsmasq xinetd tftpd tftp nfs-kernel-server
-```
-
-Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Add following lines to `/etc/network/interfaces` and use the previously determined network interface instead of _eth1_ if needed (first remove other _eth1_ settings):
+### Secondary network interface
+Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Remove all the settings in `/etc/network/interfaces` for this interface and add following lines to it (use the previously determined network interface instead of _eth1_):
 ```Bash
 sudo vim /etc/network/interfaces
 ```
@@ -58,18 +55,59 @@ iface eth1 inet static
    address 192.168.30.1
    netmask 255.255.255.0
    network 192.168.0.0
-   gateway 192.168.0.1
+```
+Restart the network interface (use the previously determined network interface instead of _eth1_):
+```Bash
+sudo ifdown eth1 && sudo ifup eth1
 ```
 
+### Dnsmasq
+First install dnsmasq:
+```
+sudo apt install dnsmasq
+```
 
-Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.168.30.254,10m `lines to dnsmasq.conf (again instead of _eth1_ use your secondary network interface name):
+Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.168.30.254,10m `lines to `/etc/dnsmasq.conf` (again instead of _eth1_ use your secondary network interface name):
 ```Bash
 sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'
 sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'
 ```
-Start and enable dnsmasq so it automatically starts after reboot:
+Restart and enable dnsmasq so it automatically starts after reboot:
+```
+sudo systemctl restart dnsmasq
+sudo systemctl enable dnsmasq
 ```
 
+### Tftp server
+First install required packages:
+```
+sudo apt install xinetd tftpd tftp
+```
+Create a new file `/etc/xinetd.d/tftp` and add these lines to it:
+```
+sudo vim /etc/xinetd.d/tftp
+```
+```
+service tftp
+{
+protocol        = udp
+port            = 69
+socket_type     = dgram
+wait            = yes
+user            = nobody
+server          = /usr/sbin/in.tftpd
+server_args     = /daft/
+disable         = no
+}
+```
+Restart xinetd service:
+```
+sudo systemctl restart xinetd
+```
+### Nfs server
+First install nfs-kernel-server:
+```
+sudo apt install nfs-kernel-server
 ```
 ## Setting up BeagleBone Black filesystem on the PC
 TODO: Make scrpit/guide on how to make one from scratch
