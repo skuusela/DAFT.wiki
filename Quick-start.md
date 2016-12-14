@@ -32,11 +32,11 @@ List of hardware needed for DAFT setup:
 * Micro SD card for BBB uboot (optional)
 * Ethernet cable
 * USB to USB-mini cable (should come with BBB)
-* [USB-serial cable](#daft-hardware-images) (recommended for debugging BBB/DUT or for recording serial data from DUT)
+* [USB-serial cable](#usb-serial) (recommended for debugging BBB/DUT or for recording serial data from DUT)
 * Device to test with: Joule or Minnowboard MAX/Turbot
 * If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
-* [GPIO controllable relay](#daft-hardware-images) and 3 dupont cables to connect it to BBB
+* [GPIO controllable relay](#relays) and 3 dupont cables to connect it to BBB
 * Barrel jack extension cable (so you don't have to cut power supply cable)
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
@@ -141,13 +141,39 @@ sudo systemctl restart nfs-kernel-server
 sudo systemctl enable nfs-kernel-server
 ```
 ## Setting up hardware
+### Setting Beaglebone Black to boot from NFS
+Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a BBB image to this:
+```
+bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25; tftp0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
+uenvcmd=boot
+```
+You can use the default factory image inside the BBB or flash a working BBB image with uboot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), ssh or HDMI mini cable, monitor and keyboard to change the file. 
+
+If you want to use SD card you have to first boot BBB with the factory image and use following command on it to destroy its uboot files so it won't boot from those: 
+```
+dd if=/dev/zero of=/dev/mmcblk0 bs=4M count=10
+sync
+```
+
+Working BBB image can be downloaded from [here](https://beagleboard.org/latest-images). To flash the image to the SD card first connect the SD card to the PC and check `lsblk` and/or `dmesg` to see the path to the SD card. Flashing the downloaded file to SD card can be done with these commands (change **bone-debian** to match the downloaded image and sd**X** to match your SD card path):
+<pre>
+cd ~/Downloads
+unxz <b>bone-debian</b>.img.xz
+sudo dd if=<b>bone-debian</b>.img of=/dev/sd<b>X</b> bs=8M status=progress
+</pre>
+
+### Connecting devices
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
+
 _Wiring diagram for hardware._
+
 ## Using DAFT
 
-### DAFT hardware images
+## DAFT hardware images
+### USB-serial
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/usb_serial_cable.jpg?raw=true)
 _USB-serial cable._
 
+### Relays
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/relays.jpg?raw=true)
 _Examples of the types of relays that work with BBB._
