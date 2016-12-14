@@ -15,8 +15,8 @@ _Completed DAFT hardware setup._
 Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
-* [Configure secondary ethernet interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
 * [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
+* [Configure secondary ethernet interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
 
@@ -41,25 +41,35 @@ List of hardware needed for DAFT setup:
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
 
+## Setting up BeagleBone Black filesystem on the PC
+TODO: Make scrpit/guide on how to make one from scratch
+
+Download ready made BBB filesystem and extract it to root:
+```
+cd /
+sudo wget address-to-bbb-fs
+sudo tar -xzf bbb_nfs.tar.gz
+```
+
 ## Configuring Ubuntu PC
 There are few different ways to do everything but the end goal is to have static ip address on the secondary network interface (_192.168.30.1_) and to have DHCP, TFTP and NFS server running on that network. On different distro you might have to do things differently.
 
 ### Secondary network interface
-Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Remove all the settings in `/etc/network/interfaces` for this interface and add following lines to it (use the previously determined network interface instead of _eth1_):
+Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Remove all the settings in `/etc/network/interfaces` for this interface and add following lines to it (change **eth1** to previously determined one):
 ```Bash
 sudo vim /etc/network/interfaces
 ```
-```
-auto eth1
-iface eth1 inet static
+<pre>
+auto <b>eth1</b>
+iface <b>eth1</b> inet static
    address 192.168.30.1
    netmask 255.255.255.0
    network 192.168.0.0
-```
-Restart the network interface (use the previously determined network interface instead of _eth1_):
-```Bash
-sudo ifdown eth1 && sudo ifup eth1
-```
+</pre>
+Restart the network interface (change **eth1** to previously determined one):
+<pre>
+sudo ifdown <b>eth1</b> && sudo ifup <b>eth1</b>
+</pre>
 
 ### Dnsmasq
 First install dnsmasq:
@@ -67,11 +77,11 @@ First install dnsmasq:
 sudo apt install dnsmasq
 ```
 
-Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.168.30.254,10m `lines to `/etc/dnsmasq.conf` (again instead of _eth1_ use your secondary network interface name):
-```Bash
-sudo sh -c 'echo "interface=eth1" >> /etc/dnsmasq.conf'
+Configure dnsmasq by adding `interface=eth1` and `dhcp-range=192.168.30.2,192.168.30.254,10m `lines to `/etc/dnsmasq.conf` (again instead of <b>eth1</b> use your secondary network interface name):
+<pre>
+sudo sh -c 'echo "interface=<b>eth1</b>" >> /etc/dnsmasq.conf'
 sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.conf'
-```
+</pre>
 Restart and enable dnsmasq so it automatically starts after reboot:
 ```
 sudo systemctl restart dnsmasq
@@ -90,40 +100,44 @@ sudo vim /etc/xinetd.d/tftp
 ```
 service tftp
 {
-protocol        = udp
-port            = 69
-socket_type     = dgram
-wait            = yes
-user            = nobody
-server          = /usr/sbin/in.tftpd
-server_args     = /daft/
-disable         = no
+	socket_type     = dgram
+	protocol        = udp
+	wait            = yes
+	flags           = IPv4
+	user            = root
+	server          = /usr/sbin/in.tftpd
+	server_args     = -u tftp -s /daft/
+	disable         = no
 }
+
 ```
-Restart xinetd service:
+Restart and enable xinetd service:
 ```
 sudo systemctl restart xinetd
+sudo systemctl enable xinetd
 ```
 ### NFS server
 First install nfs-kernel-server:
 ```
 sudo apt install nfs-kernel-server
 ```
-## Setting up BeagleBone Black filesystem on the PC
-TODO: Make scrpit/guide on how to make one from scratch
-
-Download ready made BBB filesystem and extract it to root:
+Choose a user that DAFT will be used with and find it's ID (uid) and group ID numbers (gid):
 ```
-cd /
-sudo wget address-to-bbb-fs
-sudo tar -xzvf bbb_nfs.tar.gz
+id <user>
 ```
-
-Choose nfs workspace folder that BBB can use to write logs to and also gets the image to be tested from. Change _/home/tester/_ in the BBB filesystem fstab file to that one:
+Choose a workspace folder that BBB will use to get the image to flash and also write logs to. It could be just your chosen users home folder or some other separate folder which the user has permission to write to. Modify `/etc/exports` to include the chosen workspace folder, `/daft/bbb_fs` and `/daft/support_img`. Also change _anonuid_ and _anongid_ numbers to match the chosen users uid and:
 ```
-sudo vim /daft/bbb_fs/etc/fstab
+sudo vim /etc/exports
 ```
-
+<pre>
+<b>/your/workspace</b> 192.168.0.0/16(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+/daft/support_img 192.168.0.0/16(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+/daft/bbb_fs 192.168.0.0/16(crossmnt,ro,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+</pre>
+Put changes in effect:
+```
+sudo exportfs -ra
+```
 ## Setting up hardware
 
 ## Using DAFT
