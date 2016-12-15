@@ -20,7 +20,8 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 * [Configure secondary network interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
 * [Configure BeagleBoneblack](#configuring-beaglebone-black)
 * [Install and configure DAFT software](#install-and-configure-daft-software)
-* [Set up the hardware](#setting-up-hardware)
+* [Set up relay](#setting-up-relay)
+* [Connect hardware together](#connecting-hardware)
 * [Use DAFT](#using-daft)
 
 ## Required hardware
@@ -227,14 +228,35 @@ Update AFT inside BBB filesystem:
 cd ~/DAFT; daft --update
 ```
 
-## Setting up hardware
+## Setting up relay
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/relay_and_cable.jpg?raw=true)
+_Relay with extension cable hooked up._
+
+First cut the DC plug extension cable in half from the middle (or power supplys one if you don't mind cutting it). At least some cables had trouble if they weren't cut short so it's recommended to shorten the cables first. Then solder the ground lines back together and use tape or heat shrink tube to cover it. Then solder or screw the DC line cables to the relay. If the relay has screw holes it's recommended to solder small tin beads to the cable ends and flatten them with pliers to get better contact. On default it's expected that the relay is normally closed but this can be changed by changing **gpio_cutter_on** and **gpio_cutter_off** values:
+<pre>
+sudo vim /daft/bbb_fs/etc/aft/devices/platform.cfg
+</pre>
+<pre>
+[PC]
+leases_file_name = /var/lib/misc/dnsmasq.leases
+keyboard_emulator = GadgetKeyboard
+cutter_type = GpioCutter
+gpio_pin = gpio60
+gpio_cutter_on = <b>1</b>
+gpio_cutter_off = <b>0</b>
+pem_port = /dev/hidg0
+serial_bauds = 115200
+</pre>
+
+Connect the relay to BBB like this:
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true)
+
+## Connecting hardware
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
 
 _Wiring diagram for hardware._
 
-After everything else has been done hardware can be set up according to the picture above.
-
-### Setting up relay
+After everything else has been done hardware can be connected together according to the picture above.
 
 ## Using DAFT
 
