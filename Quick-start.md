@@ -25,8 +25,8 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 * [Use DAFT](#using-daft)
 
 ## Required hardware
-![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup_numbered.jpg?raw=true)
-_1. USB to USB-mini cable 2. BeagleBone Black 3. Micro SD card 4. USB-Serial cable 5. Ethernet cable 6. BBB power supply 7. DUT power supply 8. Power jack extension cable 9. Relay 10. Dupont cables 11. DUT (Minnowboard MAX) 12. Micro SD card_
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_setup_numbered.png?raw=true)
+_1. USB to USB-mini cable 2. BeagleBone Black 3. Micro SD card 4. USB-Serial cable 5. Ethernet cable 6. BBB power supply 7. DUT power supply 8. Power jack extension cable 9. Relay 10. Dupont cables 11. DUT (Minnowboard MAX) 12. Micro SD card_ 13. Secondary network interface 14. Ubuntu PC
 
 List of hardware needed for DAFT setup:
 
@@ -259,6 +259,7 @@ _Wiring diagram for hardware._
 After everything else has been done hardware can be connected together according to the picture above.
 
 ## Using DAFT
+After you have successfully booted
 
 ## DAFT hardware images
 
