@@ -249,7 +249,7 @@ serial_bauds = 115200
 </pre>
 
 Connect the relay to BBB like this:
-![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true)
+<a href="url"><img src="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true" align="left" height="600" ></a>
 
 ## Connecting hardware
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
