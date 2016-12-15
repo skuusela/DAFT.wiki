@@ -2,7 +2,7 @@
 DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
 ## How it works
-At the highest level DAFT is called from the command line with device type and image file to be tested as its arguments:
+At the highest level DAFT is called from the command line with the device type and the image file to be tested as its arguments:
 ```
 daft joule os-image.img
 ```
@@ -12,17 +12,18 @@ DAFT will then procede to flash the image to the device. After that has been don
 _Completed DAFT hardware setup._
 
 
-Fewest mandatory steps to create Distributed Automatic Flasher Tester (DAFT) setup with one device under test (DUT) and a BeagleBone Black (BBB):
+Fewest mandatory steps to create DAFT setup with one device under test (DUT) and BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
 * [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
 * [Configure secondary ethernet interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
+* [Configure BeagleBoneblack](#configuring-beaglebone-black)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
 
 ## Required hardware
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup_numbered.jpg?raw=true)
-_1.USB to USB-mini cable 2.BeagleBone Black 3.Micro SD card 4.USB-Serial cable 5.Ethernet cable 6.BBB power supply 7.DUT power supply 8.Power jack extension cable 9.Relay 10.Dupont cables 11.DUT (Minnowboard MAX) 12.Micro SD card_
+_1. USB to USB-mini cable 2. BeagleBone Black 3. Micro SD card 4. USB-Serial cable 5. Ethernet cable 6. BBB power supply 7. DUT power supply 8. Power jack extension cable 9. Relay 10. Dupont cables 11. DUT (Minnowboard MAX) 12. Micro SD card_
 
 List of hardware needed for DAFT setup:
 
@@ -39,7 +40,7 @@ List of hardware needed for DAFT setup:
 * [GPIO controllable relay](#relays) and 3 dupont cables to connect it to BBB
 * Barrel jack extension cable (so you don't have to cut power supply cable)
 
-At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Intel Edison, BeagleBone Black and Intel Galileo V2 but they require some work on the Beaglebone filesystem to make them work.
+At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Gigabyte NUC, Intel Edison, BeagleBone Black and Intel Galileo V2 but they might require some work on the BeagleBone filesystem to make them work.
 
 ## Setting up BeagleBone Black filesystem on the PC
 TODO: Make scrpit/guide on how to make one from scratch
@@ -93,7 +94,7 @@ First install required packages:
 ```
 sudo apt install xinetd tftpd tftp
 ```
-Create a new file `/etc/xinetd.d/tftp` and add these lines to it:
+Create a new file `/etc/xinetd.d/tftp` and add TFTP configuration:
 ```
 sudo vim /etc/xinetd.d/tftp
 ```
@@ -125,7 +126,7 @@ Choose a user that DAFT will be used with and find it's ID (**uid**) and group I
 ```
 id <user>
 ```
-Choose a workspace folder that BBB will use to get the image to flash and also write logs to. It could be just your chosen users home folder or some other separate folder which the user has permission to write to. Add following lines to `/etc/exports` but change **/your/workspace** to match your workspace and **anonuid** and **anongid** numbers to match the chosen user:
+Choose a workspace directory that BBB will use to get the image to flash and write logs to. DAFT can only be used inside it and its directories. It could be your users home directory or some other one which the user has write permission. Add following lines to `/etc/exports` but change **/your/workspace**, **anonuid** and **anongid** to match your choices:
 ```
 sudo vim /etc/exports
 ```
@@ -140,8 +141,37 @@ sudo exportfs -ra
 sudo systemctl restart nfs-kernel-server
 sudo systemctl enable nfs-kernel-server
 ```
-## Setting up hardware
-### Setting Beaglebone Black to boot from NFS
+
+## Configuring BeagleBone Black
+### Changing BBB filesystem permissions
+Previously on the [NFS chapter](#nfs-server) we chose a user that DAFT will be used with. We will need to change the owner of `/daft/bbb_fs` and `/daft/support_img` to that user and users group. It's done with:
+<pre>
+sudo chown -R <b>user</b>:<b>group</b> /daft/*
+sudo chown root:root /daft/bbb_fs/root/.ssh/config
+</pre>
+
+### Changing NFS workspace that BBB and DUT support image will mount
+On the [NFS chapter](#nfs-server) we chose a workspace for BBB to use. We need to change **/home/tester** in `/daft/bbb_fs/etc/fstab` to that one:
+```
+sudo vim /daft/bbb_fs/etc/fstab
+```
+<pre>
+192.168.30.1:<b>/home/tester/</b> /root/workspace nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
+</pre>
+Then change DUT support image to also use it:
+<pre>
+sudo mkdir /tmp_daft
+sudo mount -o loop,offset=537919488 /daft/support_img/support.img /tmp_daft
+sudo vim /tmp_daft/etc/fstab
+</pre>
+<pre>
+192.168.30.1:<b>/home/tester/</b> /mnt/img_data_nfs nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
+</pre>
+<pre>
+sudo umount /tmp_daft
+sudo rmdir /tmp_daft
+</pre>
+### Setting BeagleBone Black to boot from NFS
 Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a BBB image to this:
 ```
 bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25; tftp0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
@@ -161,6 +191,8 @@ cd ~/Downloads
 unxz <b>bone-debian</b>.img.xz
 sudo dd if=<b>bone-debian</b>.img of=/dev/sd<b>X</b> bs=8M status=progress
 </pre>
+
+## Setting up hardware
 
 ### Connecting devices
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
