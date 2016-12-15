@@ -101,14 +101,14 @@ sudo vim /etc/xinetd.d/tftp
 ```
 service tftp
 {
-	socket_type     = dgram
-	protocol        = udp
-	wait            = yes
-	flags           = IPv4
-	user            = root
-	server          = /usr/sbin/in.tftpd
-	server_args     = -u tftp -s /daft/
-	disable         = no
+protocol        = udp
+port            = 69
+socket_type     = dgram
+wait            = yes
+user            = nobody
+server          = /usr/sbin/in.tftpd
+server_args     = /daft
+disable         = no
 }
 
 ```
