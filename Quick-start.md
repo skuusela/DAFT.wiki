@@ -7,6 +7,7 @@ At the highest level DAFT is called from the command line with the device type a
 daft joule os-image.img
 ```
 DAFT will then procede to flash the image to the device. After that has been done successfully the new image is booted and tests are executed. Tests aren't strictly part of DAFT but rather DAFT includes tools and libraries to interact with the device so own tests can be written. 
+
 ## Creating DAFT setup
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
 _Completed DAFT hardware setup._
@@ -16,8 +17,9 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 
 * [Get required hardware](#required-hardware)
 * [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
-* [Configure secondary ethernet interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
+* [Configure secondary network interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
 * [Configure BeagleBoneblack](#configuring-beaglebone-black)
+* [Install and configure DAFT software](#install-and-configure-daft-software)
 * [Set up the hardware](#setting-up-hardware)
 * [Use DAFT](#using-daft)
 
@@ -27,18 +29,26 @@ _1. USB to USB-mini cable 2. BeagleBone Black 3. Micro SD card 4. USB-Serial cab
 
 List of hardware needed for DAFT setup:
 
-* PC preferably with Ubuntu (other distros should work also but guide is written for Ubuntu)
-* Secondary ethernet interface for PC (easiest option is USB ethernet adapter, cheapest is PCI network card)
+* PC preferably with Ubuntu 
+    * Other distros should work also but this guide is written for Ubuntu
+* Secondary network interface for PC if it doesn't have one
+    * Easiest option is USB ethernet adapter, cheapest is PCI network card
 * BeagleBone Black
-* Micro SD card for BBB uboot (optional)
+* Micro SD card for [BBB uboot](#setting-beaglebone-black-to-boot-from-nfs) (optional)
 * Ethernet cable
-* USB to USB-mini cable (should come with BBB)
-* [USB-serial cable](#usb-serial) (recommended for debugging BBB/DUT or for recording serial data from DUT)
+* USB to USB-mini cable 
+    * BeagleBone Black should come with one
+* [USB-serial cable](#usb-serial) (recommended)
+    * Used for debugging BBB/DUT or for recording serial data from DUT
 * Device to test with: Joule or Minnowboard MAX/Turbot
 * If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
-* [GPIO controllable relay](#relays) and 3 dupont cables to connect it to BBB
-* Barrel jack extension cable (so you don't have to cut power supply cable)
+* [GPIO controllable relay](#relays) 
+    * BBB GPIO pin output is 3.3V and max 6mA and VDD pins are 5V/3.3V 250mA, so relay has to be operable within those limits
+* 3x Dupont cables to connect relay to BBB
+* DC plug extension cable (recommended)
+    * [So you don't have to cut power supply cable](#setting-up-relay)
+    * Flat extension cables that have easily separable ground and DC cables are recommended
 
 At the time of writing only Joule and Minnowboard MAX/Turbot are supported as DUT but any PC like device with BIOS should work with small tweaks. Older version of the setup was also tested to work with Gigabyte NUC, Intel Edison, BeagleBone Black and Intel Galileo V2 but they might require some work on the BeagleBone filesystem to make them work.
 
@@ -85,8 +95,7 @@ sudo sh -c 'echo "dhcp-range=192.168.30.2,192.168.30.254,10m" >> /etc/dnsmasq.co
 </pre>
 Restart and enable dnsmasq so it automatically starts after reboot:
 ```
-sudo systemctl restart dnsmasq
-sudo systemctl enable dnsmasq
+sudo systemctl restart dnsmasq; sudo systemctl enable dnsmasq
 ```
 
 ### TFTP server
@@ -114,9 +123,9 @@ disable         = no
 ```
 Restart and enable xinetd service:
 ```
-sudo systemctl restart xinetd
-sudo systemctl enable xinetd
+sudo systemctl restart xinetd; sudo systemctl enable xinetd
 ```
+
 ### NFS server
 First install nfs-kernel-server:
 ```
@@ -138,8 +147,7 @@ sudo vim /etc/exports
 Put changes in effect and restart and enable nfs-kernel-server:
 ```
 sudo exportfs -ra
-sudo systemctl restart nfs-kernel-server
-sudo systemctl enable nfs-kernel-server
+sudo systemctl restart nfs-kernel-server; sudo systemctl enable nfs-kernel-server
 ```
 
 ## Configuring BeagleBone Black
@@ -167,10 +175,11 @@ sudo vim /tmp_daft/etc/fstab
 <pre>
 192.168.30.1:<b>/home/tester/</b> /mnt/img_data_nfs nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
 </pre>
+Unmount the image and remove the temporary folder:
 <pre>
-sudo umount /tmp_daft
-sudo rmdir /tmp_daft
+sudo umount /tmp_daft; sudo rmdir /tmp_daft
 </pre>
+
 ### Setting BeagleBone Black to boot from NFS
 Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a BBB image to this:
 ```
@@ -181,8 +190,7 @@ You can use the default factory image inside the BBB or flash a working BBB imag
 
 If you want to use SD card you have to first boot BBB with the factory image and use following command on it to destroy its uboot files so it won't boot from those: 
 ```
-dd if=/dev/zero of=/dev/mmcblk0 bs=4M count=10
-sync
+dd if=/dev/zero of=/dev/mmcblk0 bs=4M count=10; sync
 ```
 
 Working BBB image can be downloaded from [here](https://beagleboard.org/latest-images). To flash the image to the SD card first connect the SD card to the PC and check `lsblk` and/or `dmesg` to see the path to the SD card. Flashing the downloaded file to SD card can be done with these commands (change **bone-debian** to match the downloaded image and sd**X** to match your SD card path):
@@ -192,17 +200,46 @@ unxz <b>bone-debian</b>.img.xz
 sudo dd if=<b>bone-debian</b>.img of=/dev/sd<b>X</b> bs=8M status=progress
 </pre>
 
-## Setting up hardware
+## Install and configure DAFT software
+Clone DAFT github repository:
+```
+cd; git clone https://github.com/01org/DAFT.git
+```
 
-### Connecting devices
+Install Python3 setuptools and the server side software:
+```
+sudo apt install python3-setuptools
+cd DAFT/server; sudo python3 setup.py install
+```
+
+Change DAFT configuration file to use your [previously chosen](#nfs-server) workplace directory instead of **/home/tester/** (last character should be '/'):
+<pre>
+sudo vim /etc/daft/daft.cfg
+</pre>
+<pre>
+[daft]
+workspace_nfs_path = <b>/home/tester/</b>
+bbb_fs_path = /daft/bbb_fs/
+</pre>
+
+Update AFT inside BBB filesystem:
+```
+cd ~/DAFT; daft --update
+```
+
+## Setting up hardware
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
 
 _Wiring diagram for hardware._
 
 After everything else has been done hardware can be set up according to the picture above.
+
+### Setting up relay
+
 ## Using DAFT
 
 ## DAFT hardware images
+
 ### USB-serial
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/usb_serial_cable.jpg?raw=true)
 _USB-serial cable._
