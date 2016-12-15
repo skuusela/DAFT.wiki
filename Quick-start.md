@@ -187,7 +187,7 @@ Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a 
 bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25; tftp0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 uenvcmd=boot
 ```
-You can use the default factory image inside the BBB or flash a working BBB image with uboot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), ssh or HDMI mini cable, monitor and keyboard to change the file. 
+You can use the default factory image inside the BBB or flash a working BBB image with uboot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), ssh or monitor and keyboard to change the file. 
 
 If you want to use SD card you have to first boot BBB with the factory image and use following command on it to destroy its uboot files so it won't boot from those: 
 ```
@@ -256,11 +256,37 @@ Connect the relay to BBB like this:
 
 _Wiring diagram for hardware._
 
-After everything else has been done hardware can be connected together according to the picture above.
+After everything else has been done hardware can be connected together according to the picture above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP or NFS. Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
+```
+setenv autoload no
+dhcp
+setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 rw ip=${ipaddr}
+tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25
+tftp 0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb
+bootz 0x81000000 - 0x80000000
+```
+If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. If it gets stuck to `tftp` commands it's a problem with TFTP. If it starts booting but gets stuck it's a problem with NFS.
 
 ## Using DAFT
-After you have successfully booted
+After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB ip address:
+```
+cat /var/lib/misc/dnsmasq.leases
+```
+<pre>
+1481817223 b0:d5:cc:f4:8c:41 <b>192.168.30.61</b> DAFT_BBB *
+</pre>
+Copy that ip address to `/etc/daft/devices.cfg`:
+```
+sudo vim /etc/daft/devices.cfg
+```
+<pre>
+[Minnowboard1]
+bb_ip = <b>192.168.30.2</b>
 
+[Joule1]
+bb_ip = <b>192.168.30.3</b>
+</pre>
+Now everything should be set to use daft.
 ## DAFT hardware images
 
 ### USB-serial
