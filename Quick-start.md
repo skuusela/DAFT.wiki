@@ -16,7 +16,7 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 
 * [Get required hardware](#required-hardware)
 * [Set up BeagleBone Black filesystem on the PC](#setting-up-beaglebone-black-filesystem-on-the-pc)
-* [Configure secondary network interface, NFS server, TFTP server and dnsmasq on the PC](#configuring-ubuntu-pc)
+* [Configure required services on the PC](#configuring-ubuntu-pc)
 * [Configure BeagleBoneblack](#configuring-beaglebone-black)
 * [Install and configure DAFT software](#install-and-configure-daft-software)
 * [Set up relay](#setting-up-relay)
