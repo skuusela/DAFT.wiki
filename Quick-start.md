@@ -64,10 +64,10 @@ sudo tar -xzf bbb_nfs.tar.gz
 ```
 
 ## Configuring Ubuntu PC
-There are few different ways to do everything but the end goal is to have static ip address on the secondary network interface (_192.168.30.1_) and to have DHCP, TFTP and NFS server running on that network. On different distro you might have to do things differently.
+There are few different ways to do everything but the end goal is to have static IP address on the secondary network interface (_192.168.30.1_) and to have DHCP, TFTP and NFS server running on that network. On different distro you might have to do things differently.
 
 ### Secondary network interface
-Configure the secondary network interface to have static ip _192.168.30.1_. Use `ifconfig` to determine which one is the secondary network interface. Remove all the settings in `/etc/network/interfaces` for this interface and add following lines to it (change **eth1** to previously determined one):
+Configure the secondary network interface to have static _192.168.30.1_ IP address. Use `ifconfig` to determine which one is the secondary network interface. If you have desktop Ubuntu you can use the graphical Network Manager to change the IP address: `edit -> IPv4 Settings`, change _Method_ to _Manual_, _Address_ to _192.168.30.1_ and _Netmask_ to _255.255.255.0_. Other way is to use terminal: remove all the settings in `/etc/network/interfaces` for the interface and add following lines to it (change **eth1** to previously determined one):
 ```Bash
 sudo vim /etc/network/interfaces
 ```
@@ -259,14 +259,14 @@ _How to connect the relay to the BBB._
 After everything else has been done, hardware can be connected together according to the pictures above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
 
 ## Using DAFT
-After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB ip address:
+After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB IP address:
 ```
 cat /var/lib/misc/dnsmasq.leases
 ```
 <pre>
 1481817223 b0:d5:cc:f4:8c:41 <b>192.168.30.61</b> DAFT_BBB *
 </pre>
-Copy that ip address to `/etc/daft/devices.cfg`:
+Copy that IP address to `/etc/daft/devices.cfg`:
 ```
 sudo vim /etc/daft/devices.cfg
 ```
@@ -277,7 +277,7 @@ bb_ip = <b>192.168.30.2</b>
 [Joule1]
 bb_ip = <b>192.168.30.3</b>
 </pre>
-Now everything should be set to use daft.
+Now everything should be set to use daft. For a test you can 
 
 ## Troubleshooting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
@@ -289,7 +289,7 @@ tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25
 tftp 0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb
 bootz 0x81000000 - 0x80000000
 ```
-If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. Check with `ifconfig` if the network interfaces ip is _192.168.30.1_ and with `systemctl status dnsmasq` to see if dnsmasq is running. If it gets stuck to `tftp` commands it's a problem with TFTP or with the pathnames. If you have changed the location of the BBB filesystem or NFS/TFTP folder paths you might have to change `/daft/bbb_fs` and `bbb_fs/boot/*` paths in the boot commands. Uboot is quite clunky with the pathnames so try different paths like `/bbb_fs/boot/*`, `daft/bbb_fs/boot/*` or `/daft/bbb_fs/boot/*`. If it starts booting but gets stuck it's probably a problem with NFS or file permissions.
+If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. Check with `ifconfig` if the network interfaces IP is _192.168.30.1_ and with `systemctl status dnsmasq` to see if dnsmasq is running. If it gets stuck to `tftp` commands it's a problem with TFTP or with the pathnames. If you have changed the location of the BBB filesystem or NFS/TFTP folder paths you might have to change `/daft/bbb_fs` and `bbb_fs/boot/*` paths in the boot commands. Uboot is quite clunky with the pathnames so try different paths like `/bbb_fs/boot/*`, `daft/bbb_fs/boot/*` or `/daft/bbb_fs/boot/*`. If it starts booting but gets stuck it's probably a problem with NFS or file permissions.
 
 ## DAFT hardware images
 
