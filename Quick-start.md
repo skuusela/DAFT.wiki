@@ -45,7 +45,8 @@ List of hardware needed for DAFT setup:
 * If DUT is Minnowboard (it has no internal storage), micro SD card or USB stick is required so testable image can be flashed to it
 * Power supplies for BBB and DUT
 * [GPIO controllable relay](#relays) 
-    * BBB GPIO pin output is 3.3V and max 6mA and VDD pins are 5V/3.3V 250mA, so relay has to be operable within those limits
+    * BBB GPIO pin output is 3.3V and max 6mA, VDD pins are 5V/3.3V 250mA, so relay has to be operable within those limits
+    * Relay with and amplifier in the input would be preferred so BBB GPIO pin doesn't have to drive the coil
 * 3x Dupont cables to connect relay to BBB
 * DC plug extension cable (recommended)
     * [So you don't have to cut power supply cable](#setting-up-relay)
@@ -136,7 +137,7 @@ Choose a user that DAFT will be used with and find it's ID (**uid**) and group I
 ```
 id <user>
 ```
-Choose a workspace directory that BBB will use to get the image to flash and write logs to. DAFT can only be used inside it and its directories. It could be your users home directory or some other one which the user has write permission. Add following lines to `/etc/exports` but change **/your/workspace**, **anonuid** and **anongid** to match your choices:
+Choose a workspace directory that BBB will use to get the image to flash and write logs to. DAFT can only be used inside it and its directories. It could be your users home directory or some other one which the user has write permission. Add following lines to `/etc/exports` but change **/your/workspace** and values of _anonuid_ and _anongid_ to match your workspace and user choices:
 ```
 sudo vim /etc/exports
 ```
@@ -213,7 +214,7 @@ sudo apt install python3-setuptools
 cd DAFT/server; sudo python3 setup.py install
 ```
 
-Change DAFT configuration file to use your [previously chosen](#nfs-server) workplace directory instead of **/home/tester/** (last character should be '/'):
+Change DAFT configuration file to use your [previously chosen](#nfs-server) workspace directory instead of **/home/tester/** (last character should be '/'):
 <pre>
 sudo vim /etc/daft/daft.cfg
 </pre>
