@@ -256,7 +256,7 @@ _Wiring diagram for hardware._
 <a href="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true"><img src="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true" align="left" height="500" ></a>
 _How to connect the relay to the BBB._
 
-After everything else has been done hardware can be connected together according to the picture above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
+After everything else has been done, hardware can be connected together according to the pictures above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
 
 ## Using DAFT
 After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB ip address:
@@ -280,7 +280,7 @@ bb_ip = <b>192.168.30.3</b>
 Now everything should be set to use daft.
 
 ## Troubleshooting
-Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
+Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
 ```
 setenv autoload no
 dhcp
@@ -289,7 +289,7 @@ tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25
 tftp 0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb
 bootz 0x81000000 - 0x80000000
 ```
-If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. If it gets stuck to `tftp` commands it's a problem with TFTP. If it starts booting but gets stuck it's a problem with NFS.
+If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. Check with `ifconfig` if the network interfaces ip is _192.168.30.1_ and with `systemctl status dnsmasq` to see if dnsmasq is running. If it gets stuck to `tftp` commands it's a problem with TFTP or with the pathnames. If you have changed the location of the BBB filesystem or NFS/TFTP folder paths you might have to change `/daft/bbb_fs` and `bbb_fs/boot/*` paths in the boot commands. Uboot is quite clunky with the pathnames so try different paths like `/bbb_fs/boot/*`, `daft/bbb_fs/boot/*` or `/daft/bbb_fs/boot/*`. If it starts booting but gets stuck it's probably a problem with NFS or file permissions.
 
 ## DAFT hardware images
 
