@@ -1,4 +1,6 @@
 ## Overview
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
+_DAFT hardware setup._
 DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
 ## How it works
@@ -9,10 +11,6 @@ daft joule os-image.img
 DAFT will then procede to flash the image to the device. After that has been done successfully the new image is booted and tests are executed. Tests aren't strictly part of DAFT but rather DAFT includes tools and libraries to interact with the device so own tests can be written. 
 
 ## Creating DAFT setup
-![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
-_Completed DAFT hardware setup._
-
-
 Fewest mandatory steps to create DAFT setup with one device under test (DUT) and BeagleBone Black (BBB):
 
 * [Get required hardware](#required-hardware)
@@ -257,16 +255,7 @@ Connect the relay to BBB like this:
 
 _Wiring diagram for hardware._
 
-After everything else has been done hardware can be connected together according to the picture above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP or NFS. Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
-```
-setenv autoload no
-dhcp
-setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 rw ip=${ipaddr}
-tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25
-tftp 0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb
-bootz 0x81000000 - 0x80000000
-```
-If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. If it gets stuck to `tftp` commands it's a problem with TFTP. If it starts booting but gets stuck it's a problem with NFS.
+After everything else has been done hardware can be connected together according to the picture above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
 
 ## Using DAFT
 After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB ip address:
@@ -288,6 +277,19 @@ bb_ip = <b>192.168.30.2</b>
 bb_ip = <b>192.168.30.3</b>
 </pre>
 Now everything should be set to use daft.
+
+## Troubleshooting
+Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
+```
+setenv autoload no
+dhcp
+setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 rw ip=${ipaddr}
+tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25
+tftp 0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb
+bootz 0x81000000 - 0x80000000
+```
+If it gets stuck on `dhcp` it's dnsmasq or network configuration problem. If it gets stuck to `tftp` commands it's a problem with TFTP. If it starts booting but gets stuck it's a problem with NFS.
+
 ## DAFT hardware images
 
 ### USB-serial
