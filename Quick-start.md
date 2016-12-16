@@ -258,6 +258,10 @@ _How to connect the relay to the BBB._
 
 After everything else has been done, hardware can be connected together according to the pictures above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
 
+## Setting up DUT
+
+TODO: Changing BIOS boot order.
+
 ## Using DAFT
 After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB IP address:
 ```
@@ -277,7 +281,18 @@ bb_ip = <b>192.168.30.2</b>
 [Joule1]
 bb_ip = <b>192.168.30.3</b>
 </pre>
-Now everything should be set to use daft. For a test you can 
+Now everything should be set to use daft. For a test you can download an Ostro intel-corei7-64 image, it's related files and testsuite from [here](https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/). You can use these commands to download and untar them:
+<pre>
+cd <b>/your/workspace/</b>
+wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64-disk-layout.json
+wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64.dsk.bmap
+wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64.dsk.xz
+wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/testsuite/intel-corei7-64/iot-testfiles.intel-corei7-64.tar.gz
+wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/testsuite/intel-corei7-64/iot-testsuite.tar.gz
+unxz -d ostro-image-noswupd-intel-corei7-64.dsk.xz
+tar -xzf iot-testsuite.tar.gz
+tar -xzf iot-testfiles.intel-corei7-64.tar.gz -C iottest/
+</pre>
 
 ## Troubleshooting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
