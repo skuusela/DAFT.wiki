@@ -21,6 +21,7 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 * [Install and configure DAFT software](#install-and-configure-daft-software)
 * [Set up relay](#setting-up-relay)
 * [Connect hardware together](#connecting-hardware)
+* [Set up DUT](#setting-up-dut)
 * [Use DAFT](#using-daft)
 
 ## Required hardware
@@ -187,7 +188,7 @@ Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a 
 bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25; tftp0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 uenvcmd=boot
 ```
-You can use the default factory image inside the BBB or flash a working BBB image with uboot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), ssh or monitor and keyboard to change the file. 
+You can use the default factory image inside the BBB or flash a working BBB image with uboot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), SSH or monitor and keyboard to change the file. 
 
 If you want to use SD card you have to first boot BBB with the factory image and use following command on it to destroy its uboot files so it won't boot from those: 
 ```
@@ -260,7 +261,38 @@ After everything else has been done, hardware can be connected together accordin
 
 ## Setting up DUT
 
-TODO: Changing BIOS boot order.
+On default it's expected that the DUT has specific boot order set in BIOS so with keyboard emulation we can choose the right device to boot from. The first boot option should be the device that the image is going to be flashed to eg. SD card or USB stick. Minnowboard MAX/Turbot should have the BBB USB stick emulation as the last option and Joule should have it as second option (BIOS in Joule seemed to reset the order this way so it should be the most stable option). Other option is to change the keyboard sequence that boots from the BBB USB stick emulation:
+```
+sudo vim /daft/bbb_fs/root/kbsequences/joule/boot_usb
+sudo vim /daft/bbb_fs/root/kbsequences/minnowboard/boot_usb
+```
+Or you can create new keyboard sequence files and change AFT settings for BBB:
+<pre>
+sudo vim /daft/bbb_fs/etc/aft/devices/catalog.cfg
+</pre>
+<pre>
+[Joule]
+platform = PC
+test_plan = iot_qatest
+target_device = /dev/mmcblk0
+root_partition = /dev/mmcblk0p3
+service_mode = Ubuntu
+test_mode = yocto
+service_mode_keystrokes = <b>/root/kbsequences/joule/boot_usb</b>
+test_mode_keystrokes = <b>/root/kbsequences/empty</b>
+serial_port = /dev/ttyUSB0
+
+[Minnowboard]
+platform = PC
+serial_port = /dev/ttyUSB0
+test_plan = iot_qatest
+target_device = /dev/mmcblk0
+root_partition = /dev/mmcblk0p3
+service_mode = Ubuntu
+test_mode = yocto
+service_mode_keystrokes = <b>/root/kbsequences/minnowboard/boot_usb</b>
+test_mode_keystrokes = <b>/root/kbsequences/empty</b>
+</pre>
 
 ## Using DAFT
 After BBB has been booted successfully check _dnsmasq.leases_ file to see BBB IP address:
@@ -281,18 +313,7 @@ bb_ip = <b>192.168.30.2</b>
 [Joule1]
 bb_ip = <b>192.168.30.3</b>
 </pre>
-Now everything should be set to use daft. For a test you can download an Ostro intel-corei7-64 image, it's related files and testsuite from [here](https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/). You can use these commands to download and untar them:
-<pre>
-cd <b>/your/workspace/</b>
-wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64-disk-layout.json
-wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64.dsk.bmap
-wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/images/intel-corei7-64/ostro-image-noswupd-intel-corei7-64.dsk.xz
-wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/testsuite/intel-corei7-64/iot-testfiles.intel-corei7-64.tar.gz
-wget https://download.ostroproject.org/releases/ostro-os/milestone/v1.0.0/testsuite/intel-corei7-64/iot-testsuite.tar.gz
-unxz -d ostro-image-noswupd-intel-corei7-64.dsk.xz
-tar -xzf iot-testsuite.tar.gz
-tar -xzf iot-testfiles.intel-corei7-64.tar.gz -C iottest/
-</pre>
+Now everything should be set to use daft. 
 
 ## Troubleshooting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
