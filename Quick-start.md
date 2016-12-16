@@ -248,13 +248,13 @@ pem_port = /dev/hidg0
 serial_bauds = 115200
 </pre>
 
-Connect the relay to BBB like this:
-<a href="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true"><img src="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true" align="left" height="500" ></a>
-
 ## Connecting hardware
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_diagram.png?raw=true)
 
 _Wiring diagram for hardware._
+
+<a href="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true"><img src="https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/connecting_relay.jpg?raw=true" align="left" height="500" ></a>
+_How to connect the relay to the BBB._
 
 After everything else has been done hardware can be connected together according to the picture above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#troubleshooting) for more help if needed.
 
