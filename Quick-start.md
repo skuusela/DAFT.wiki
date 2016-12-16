@@ -261,7 +261,7 @@ After everything else has been done, hardware can be connected together accordin
 
 ## Setting up DUT
 
-On default it's expected that the DUT has specific boot order set in BIOS so with keyboard emulation we can choose the right device to boot from. The first boot option should be the device that the image is going to be flashed to eg. SD card or USB stick. Minnowboard MAX/Turbot should have the BBB USB stick emulation as the last option and Joule should have it as second option (BIOS in Joule seemed to reset the order this way so it should be the most stable option). Other option is to change the keyboard sequence that boots from the BBB USB stick emulation:
+On default it's expected that the DUT has specific boot order set in BIOS so with keyboard emulation we can choose the right device to boot from. The first boot option should be the device that the image is going to be flashed to eg. SD card or USB stick. Minnowboard MAX/Turbot should have the BBB USB stick emulation as the last option and Joule should have it as second option (BIOS in Joule seemed to reset the order this way so it should be the most stable option). Use USB-serial cable or keyboard and monitor to change BIOS settings. Other option is to change the keyboard sequence that boots from the BBB USB stick emulation:
 ```
 sudo vim /daft/bbb_fs/root/kbsequences/joule/boot_usb
 sudo vim /daft/bbb_fs/root/kbsequences/minnowboard/boot_usb
