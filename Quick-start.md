@@ -1,6 +1,7 @@
 ## Overview
-![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/complete_setup.jpg?raw=true)
+![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/daft_setup.jpg?raw=true)
 _DAFT hardware setup._
+
 DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
 ## How it works
@@ -212,7 +213,7 @@ sudo apt install python3-setuptools
 cd DAFT/server; sudo python3 setup.py install
 ```
 
-Change DAFT configuration file to use your [previously chosen](#nfs-server) workspace directory instead of **/home/tester/** (last character should be '/'):
+Change DAFT configuration file to use your [previously chosen](#nfs-server) workspace directory instead of **/home/tester/**:
 <pre>
 sudo vim /etc/daft/daft.cfg
 </pre>
