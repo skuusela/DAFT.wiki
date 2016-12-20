@@ -350,4 +350,4 @@ _USB-serial cable._
 
 ### Relays
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/relays.jpg?raw=true)
-_Examples of the types of relays that work with BBB._
+_Examples of the types of relays that work with BBB though the left one is better as it includes optocoupler and reduces GPIO load._
