@@ -328,7 +328,14 @@ Flash and test an image while recording serial output:
 daft minnowboard yocto-image.dsk --record
 ```
 
-If flashing or entering test mode fails DAFT will blacklist the BBB used by locking the device until
+If flashing or entering test mode fails DAFT will blacklist the BBB used by locking the device until `/etc/daft/lockfiles/<device>` is emptied or removed. Also be aware that BBB has a watchdog that checks periodically if it has connection to the _192.168.30.1_ server and also if sshd and dnsmasq services are running. Removing the watchdog can be done by:
+```
+rm /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
+```
+Starting enabling the watchdog again:
+```
+ln -s /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
+```
 
 ## Troubleshooting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
