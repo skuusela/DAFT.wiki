@@ -228,6 +228,10 @@ Update AFT inside BBB filesystem:
 ```
 cd ~/DAFT; daft --update
 ```
+Finally change `/etc/daft/lockfiles` owner to your DAFT user:
+<pre>
+sudo chown <b>user</b>:<b>group</b> /etc/daft/lockfiles
+</pre>
 
 ## Setting up relay
 ![](https://github.com/skuusela/DAFT/blob/wiki/wiki_pictures/relay_and_cable.jpg?raw=true)
@@ -313,7 +317,18 @@ bb_ip = <b>192.168.30.2</b>
 [Joule1]
 bb_ip = <b>192.168.30.3</b>
 </pre>
-Now everything should be set to use daft. 
+
+Now everything should be set to use daft. Basic DAFT command that flashes and tests an image:
+```
+daft minnowboard yocto-image.dsk
+```
+
+Flash and test an image while recording serial output:
+```
+daft minnowboard yocto-image.dsk --record
+```
+
+If flashing or entering test mode fails DAFT will blacklist the BBB used by locking the device until
 
 ## Troubleshooting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter uboot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these uboot commands:
