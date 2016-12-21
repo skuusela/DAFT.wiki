@@ -1,1 +1,0 @@
-# DAFT documentation
