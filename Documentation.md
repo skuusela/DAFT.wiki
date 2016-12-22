@@ -443,7 +443,7 @@ vim /root/.ssh/config
     Host *
         IdentityFile ~/.ssh/id_rsa_testing_harness
 ```
-Now make _id_rsa_testing_harness_ and _id_rsa_testing_harness.pub_ SSH-key with `ssh-keygen -t dsa` or copy some other key to `/root/.ssh/` but use the previous names for it. This SSH-key should be added to `/root/.ssh/known_hosts` and also to DUT support images _known_hosts_ file. This SSH-key will also be injected to the images that are flashed. After this the image should work with DAFT. Poweroff the BBB and connect the USB stick to PC. Mount it and copy the filesystem from it (change /dev/sdX1 to match your USB stick):
+Now make _id_rsa_testing_harness_ and _id_rsa_testing_harness.pub_ SSH-keys with `ssh-keygen -t dsa` or copy some other keys to `/root/.ssh/` but use the previous names for them. The _id_rsa_testing_harness.pub_ SSH-key should be added to `/root/.ssh/known_hosts` and also to DUT support images _known_hosts_ file. This SSH-key will also be injected to _known_hosts_ on the images that are flashed. After this the image should work with DAFT. Poweroff the BBB and connect the USB stick to PC. Mount it and copy the filesystem from it (change /dev/sdX1 to match your USB stick):
 ```
 mkdir tmp_mnt bbb_fs
 sudo mount /dev/sdX1 tmp_mnt
@@ -452,7 +452,7 @@ sync
 sudo umount tmp_mnt
 sudo rmdir tmp_mnt
 ```
-Now you should have a working BBB filesystem that BBB can use to boot from with NFS. You should be able to copy the folder to `/daft/` and boot from it with this U-Boot command:
+Now you should have a working BBB filesystem that BBB can use to boot from with NFS. You should be able to move/copy the folder to `/daft/` and boot from it with this U-Boot command:
 ```
 setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.30-ti-r64; tftp 0x80000000 bbb_fs/boot/dtbs/4.4.30-ti-r64/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 ```
