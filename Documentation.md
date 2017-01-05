@@ -20,8 +20,11 @@
     * 2.8 [Setting up DUT](#28-setting-up-dut)
     * 2.9 [Using DAFT](#29-using-daft)
 3. [Creating BeagleBone Black filesystem](#3-creating-beaglebone-black-filesystem)
-4. [Troubleshooting](#4-troubleshooting)
-    * 4.1 [Beaglebone Black booting](#41-beaglebone-black-booting)
+4. [Tests](#4-Tests)
+    * 4.1 [Choosing what tests are run](#41-choosing-what-tests-are-run)
+    * 4.2 [Adding new tests](#42-adding-new-tests)    
+5. [Troubleshooting](#5-troubleshooting)
+    * 5.1 [Beaglebone Black booting](#51-beaglebone-black-booting)
 
 [DAFT hardware images](#daft-hardware-images)
 
@@ -431,7 +434,7 @@ vim /etc/network/interfaces
     iface eth0 inet dhcp
 vim /etc/dnsmasq.conf
     # Remove everything but have these lines
-    dhcp-range=192.168.7.2,192.168.7.254,10m
+    dhcp-range=192.168.7.2,192.168.7.2,10m
     interface=usb0
 vim /etc/fstab
     # Remove everything but have these lines
@@ -456,8 +459,13 @@ Now you should have a working BBB filesystem that BBB can use to boot from with 
 ```
 setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.30-ti-r64; tftp 0x80000000 bbb_fs/boot/dtbs/4.4.30-ti-r64/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 ```
-## 4. Troubleshooting
-### 4.1 Beaglebone Black booting
+
+## 4. Tests
+### 4.1 Choosing what tests are run
+### 4.2 Adding new tests
+
+## 5. Troubleshooting
+### 5.1 Beaglebone Black booting
 Instead of allowing BBB to boot normally you can interrupt it by pressing space while booting. It will then enter U-Boot terminal. Use USB-serial cable or monitor and keyboard to do it. Then you can manually try to boot from nfs with these U-Boot commands:
 ```
 setenv autoload no
