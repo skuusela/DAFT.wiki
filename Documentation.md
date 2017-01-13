@@ -1,7 +1,8 @@
 # Distributed Automatic Flasher Tester (DAFT)
 # Contents
 1. [Overview](#1-overview)
-    * 1.1. [How it works](#11-how-it-works)
+    * 1.1. [DAFT setup](#11-daft-setup)
+    * 1.2. [How it works](#12-how-it-works)
 2. [Creating DAFT setup](#2-creating-daft-setup)
     * 2.1 [Required hardware](#21-required-hardware)
     * 2.2 [Setting up BeagleBone Black filesystem on the PC](#22-setting-up-beaglebone-black-filesystem-on-the-pc)
@@ -19,10 +20,13 @@
     * 2.7 [Connecting hardware](#27-connecting-hardware)
     * 2.8 [Setting up DUT](#28-setting-up-dut)
     * 2.9 [Using DAFT](#29-using-daft)
+    * 2.10 [Adding more devices](#210-adding-more-devices)
 3. [Creating BeagleBone Black filesystem](#3-creating-beaglebone-black-filesystem)
-4. [Tests](#4-Tests)
-    * 4.1 [Choosing what tests are run](#41-choosing-what-tests-are-run)
-    * 4.2 [Adding new tests](#42-adding-new-tests)    
+4. [DAFT and AFT settings and commandline interface](#4-daft-and-aft-settings-and-commandline-interface)
+    * 4.1 [DAFT settings](#41-daft-settings)
+    * 4.2 [DAFT commandline interface](#42-daft-commandline-interface)
+    * 4.3 [AFT settings](#43-aft-settings)
+    * 4.4 [AFT commandline interface](#44-aft-commandline-interface)
 5. [Troubleshooting](#5-troubleshooting)
     * 5.1 [Beaglebone Black booting](#51-beaglebone-black-booting)
 
@@ -34,7 +38,12 @@ _DAFT hardware setup._
 
 DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
 
-## 1.1 How it works
+## 1.1 DAFT setup
+DAFT setup consists of a PC, Beaglebone black(s) (BBB) and device(s) under test (DUT). Role of the BBB is to control the DUT so flashing and testing can be done. Every DUT in the setup needs one BBB to control it. BBB has the ability to emulate keyboard, mass storage and ethernet device at the same time through one USB OTG port. It also has different kinds of input/output pins like GPIO and I2C which enables lots of possibilities with testing. For example at the time of writing GPIO pins are used to control a relay that is used to turn the DUT on/off. Role of the PC is to control the BBBs and to provide them the image to be flashed and tested. PC also provides BBBs the filesystem that they boot from using NFS and TFTP.
+
+DAFT is also split code wise with _testing_harness_ including the code BBB uses and _pc_host_ including the code the PC uses. The program that BBB uses is called AFT (Automatic Flasher Tester) and the program that the PC uses is DAFT.
+
+## 1.2 How it works
 At the highest level DAFT is called from the command line with the device type and the image file to be tested as its arguments:
 ```
 daft joule os-image.img
@@ -47,12 +56,14 @@ Fewest mandatory steps to create DAFT setup with one device under test (DUT) and
 * [Get required hardware](#21-required-hardware)
 * [Set up BeagleBone Black filesystem on the PC](#22-setting-up-beaglebone-black-filesystem-on-the-pc)
 * [Configure required services on the PC](#23-configuring-ubuntu-pc)
-* [Configure BeagleBoneblack](#24-configuring-beaglebone-black)
+* [Configure BeagleBone Black](#24-configuring-beaglebone-black)
 * [Install and configure DAFT software](#25-install-and-configure-daft-software)
 * [Set up relay](#26-setting-up-relay)
 * [Connect hardware together](#27-connecting-hardware)
 * [Set up DUT](#28-setting-up-dut)
 * [Use DAFT](#29-using-daft)
+
+When the setup has been completed check this section on [adding more devices](#210-adding-more-devices).
 
 ## 2.1 Required hardware
 ![](readme_pictures/daft_setup_numbered.png)
@@ -291,7 +302,7 @@ _Wiring diagram for hardware._
 ![](readme_pictures/connecting_relay.jpg)
 _How to connect the relay to the BBB._
 
-After everything else has been done, hardware can be connected together according to the pictures above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#4-troubleshooting) for more help if needed.
+After everything else has been done, hardware can be connected together according to the pictures above and BBB can be booted from NFS. If there is a problem with booting it's most likely due to dnsmasq, TFTP, NFS or file permissions. Check [troubleshooting section](#5-troubleshooting) for more help if needed.
 
 ## 2.8 Setting up DUT
 
@@ -362,10 +373,33 @@ If flashing or entering test mode fails DAFT will blacklist the BBB used by lock
 ```
 rm /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
 ```
-Starting enabling the watchdog again:
+Enabling the watchdog again is done by:
 ```
-ln -s /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
+ln -s /daft/bbb_fs/etc/systemd/system/watchdog.service /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
 ```
+
+## 2.10 Adding more devices
+![](readme_pictures/daft_setup_three_devices.png)
+
+_Setup with three DUTs._
+
+To add more DUTs and BBBs to the setup an ethernet switch is needed between the PC and BBBs. Nothing else special is needed. Just configure new BBBs to boot from the same NFS directory as previously and check `/var/lib/misc/dnsmasq.leases` file after they have booted for their IP address. Then add new devices to `/etc/daft/devices.cfg` with different number:
+```
+vim /etc/daft/devices.cfg
+```
+<pre>
+[Minnowboard1]
+bb_ip = 192.168.30.2
+
+<b>[Minnowboard2]
+bb_ip = 192.168.30.4</b>
+
+[Joule1]
+bb_ip = 192.168.30.3
+
+<b>[Joule2]
+bb_ip = 192.168.30.5</b>
+</pre>
 ## 3. Creating BeagleBone Black filesystem
 
 Download BBB image from [here](https://beagleboard.org/latest-images) (bone-debian-8.6-lxqt-4gb-armhf-2016-11-06-4gb.img was used when writing this guide).
@@ -434,7 +468,7 @@ vim /etc/network/interfaces
     iface eth0 inet dhcp
 vim /etc/dnsmasq.conf
     # Remove everything but have these lines
-    dhcp-range=192.168.7.2,192.168.7.2,10m
+    dhcp-range=192.168.7.2,192.168.7.254,10m
     interface=usb0
 vim /etc/fstab
     # Remove everything but have these lines
@@ -460,9 +494,93 @@ Now you should have a working BBB filesystem that BBB can use to boot from with 
 setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.30-ti-r64; tftp 0x80000000 bbb_fs/boot/dtbs/4.4.30-ti-r64/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 ```
 
-## 4. Tests
-### 4.1 Choosing what tests are run
-### 4.2 Adding new tests
+## 4. DAFT and AFT settings and commandline interface
+### 4.1 DAFT settings
+DAFT settings are located in `/etc/daft/daft.cfg` and on default are:
+```
+[daft]
+workspace_nfs_path = /home/tester/
+bbb_fs_path = /daft/bbb_fs/
+bbb_aft_path = /usr/local/lib/python3.4/dist-packages/aft-1.0.0-py3.4.egg/aft
+```
+Settings:
+* **workspace_nfs_path**: Path to the workspace directory that is shared with NFS to BBB and DUT.
+* **bbb_fs_path**: Path to the directory that contains the filesystem from which BBB boots from.
+* **bbb_aft_path**: Path to the directory that contains AFT code.
+
+DAFT device settings are located in `/etc/daft/devices.cfg` and on default are:
+```
+[Minnowboard1]
+bb_ip = 192.168.30.2
+
+[Joule1]
+bb_ip = 192.168.30.3
+```
+Settings:
+* **bb_ip**: IP address to the BBB handling the specific DUT.
+
+### 4.2 DAFT commandline interface
+Basic DAFT command:
+```
+daft <dut> <image_file>
+```
+DAFT commandline interface options:
+* **dut**: Type of DUT to flash. Should be one from the `/etc/daft/devices.cfg`.
+* **image_file**: Image file to flash to the DUT.
+* **--record**: Record serial output from DUT.
+* **--update**: Update AFT to the BBB filesystem. This should be ran while being on the root DAFT repository directory.
+
+### 4.3 AFT settings
+AFT settings are located in `/etc/daft/daft.cfg` and on default are:
+```
+[aft]
+lock_file = /var/lock/
+serial_log_name = serial.log
+aft_log_name = aft.log
+nfs_folder = /root/workspace
+```
+Settings:
+* **lock_file**: Path to directory that lock files are saved to. Lock file is used so multiple instances of AFT can't flash/test a DUT at the same time.
+* **serial_log_name**: Name for the serial log file.
+* **aft_log_name**: Name for the aft log file.
+* **nfs_folder**: Path to the directory that the workspace NFS is mounted to.
+
+AFT device settings are located in three files on the BBB filesystem in `/etc/aft/devices/`. The files are _platform.cfg_, _catalog.cfg_ and _topology.cfg_. The configuration of a single physical device is combined out of these files. The platform.cfg is the highest level configuration file. It is intended to store settings which are shared between all high-level device-types, ie. PC-devices or gadget-devices. The catalog.cfg is the configuration file describing each device type. These are the options shared by all devices of the same type. The topology.cfg file contains individual physical device specific information. Settings on these files:
+* **leases_file_name**: Path to the dnsmasq.leases file that contains IP addresses of connected devices.
+* **keyboard_emulator**: Keyboard emulator type. On default GadgetKeyboard which is the BBB keyboard emulation.
+* **cutter_type**: DUT power supply cutter/relay type. On default GpioCutter which is a relay controlled with BBB GPIO pins.
+* **gpio_pin**: GPIO pin that controls the cutter/relay if using GpioCutter.
+* **gpio_cutter_on**: GPIO pin value when relay should be closed. On default 1.
+* **gpio_cutter_off**: GPIO pin value when relay should be open. On default 0.
+* **pem_port**: Path to the keyboard emulator port.
+* **serial_port**: Path to the serial cable port.
+* **serial_bauds**: Bauds for serial recording of DUT.
+* **test_plan**: Test plan used with the device.
+* **target_device**: Path to the target device that the image to be tested is flashed to.
+* **service_mode**: String included in 'uname -a' when DUT is booted with support image.
+* **test_mode**: String included in 'uname -a' when DUT is booted with the image to be tested.
+* **service_mode_keystrokes**: Path to the keystrokes which boot DUT to service mode.
+* **test_mode_keystrokes**: Path to the keystrokes which boot DUT to test mode.
+* **platform**: On catalog.cfg file option to inherit settings from specific platform.
+* **model**: On topology.cfg file option to inherit settings from specific device type.
+
+### 4.4 AFT commandline interface
+AFT can be used on the BBB. Basic AFT command:
+```
+aft <dut> <image_file>
+```
+AFT commandline interface options:
+* **dut**: Type of DUT to flash. Should be one from the `/etc/aft/devices/catalog.cfg`.
+* **image_file**: Image file to flash to the DUT.
+* **--record**: Record serial output from DUT.
+* **--flash_retries**: Change how many times flashing will be tried. On default 2.
+* **--noflash**: Skip flashing image to the device eg. 'aft joule --noflash' would run only tests.
+* **--notest**: Skip testing image.
+* **--nopoweroff**: After aft run, don't turn off device.
+* **--boot**: Boot device to specific mode. Options are 'service_mode' and 'test_mode'. For example: 'aft joule --noflash --notest --boot=test_mode' would boot device to the flashed image.
+* **--verbose**: Increase aft run verbosity.
+* **--debug**: Change aft logging level to 'debug'.
+
 
 ## 5. Troubleshooting
 ### 5.1 Beaglebone Black booting
