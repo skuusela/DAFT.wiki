@@ -3,6 +3,7 @@
 1. [Overview](#1-overview)
     * 1.1. [DAFT setup](#11-daft-setup)
     * 1.2. [How it works](#12-how-it-works)
+    * 1.2.1 [Detailed DAFT run](#121-detailed-daft-run)
 2. [Creating DAFT setup](#2-creating-daft-setup)
     * 2.1 [Required hardware](#21-required-hardware)
     * 2.2 [Setting up BeagleBone Black filesystem on the PC](#22-setting-up-beaglebone-black-filesystem-on-the-pc)
@@ -50,6 +51,49 @@ daft joule os-image.img
 ```
 DAFT will then procede to flash the image to the device. After that has been done successfully the new image is booted and tests are executed. Tests aren't strictly part of DAFT but rather DAFT includes tools and libraries to interact with the device so own test can be written or existing test suites can be integrated.
 
+### 1.2.1 Detailed DAFT run
+
+More detailed example of a DAFT run:
+
+PC host:
+- run 'daft joule image.wic --record' on the DAFT workspace
+PC host DAFT:
+- Parse DAFT config file '/etc/daft/daft.cfg'
+- Parse devices config file '/etc/daft/devices.cfg'
+- Look for 'joule' devices and try to find one that isn't reserved in '/etc/daft/lockfiles/'
+- If a free joule is found, lock it by writing to a file in '/etc/daft/lockfiles/'
+- Use the 'bb_ip' from the 'devices.cfg' to ssh to the correct BBB and run 'aft joule image.wic --record --notest' on it to flash the image
+BBB testing harness AFT:
+- Parse AFT config file from '/etc/aft/aft.cfg'
+- Parse devices config files from '/etc/aft/devices/'
+- Find and use 'joule' settings
+- Reboot the device by turning off the relay with GPIO pin, wait a while, turn on the relay
+- Start sending keystrokes determined by 'service_mode_keystrokes' in device settings
+- After the keystrokes has been sent, try connecting to the device with the IP address found in '/var/lib/misc/dnsmasq.leases'
+- When there is a connection, use ssh to run commands on the DUT support image
+DUT support image:
+- Mount the NFS in '/etc/fstab', this is the NFS from PC host that BBB has forwarded with iptables
+- Flash the image file determined in the arguments to the path determined by 'target_device' in the AFT device config files
+- Find the root partition of the flashed image and add ssh-keys to the image
+BBB testing harness AFT:
+- After the commands has been run, flashing should be successful and relay can be turned off
+- Return to DAFT on the PC host
+PC host DAFT:
+- Rename all the log files with 'flash_' prefix
+- Using ssh run 'aft joule --record --noflash' on the BBB to test the flashed image
+BBB testing harness AFT:
+- Parse AFT config file from '/etc/aft/aft.cfg'
+- Parse devices config files from '/etc/aft/devices/'
+- Find and use 'joule' settings
+- Reboot the device by turning off the relay with GPIO pin, wait a while, turn on the relay
+- Start sending keystrokes determined by 'test_mode_keystrokes' in device settings
+- After the keystrokes has been sent, try connecting to the device with the IP address found in '/var/lib/misc/dnsmasq.leases'
+- When there is a connection, run the tests determined by 'test_plan' in the device config files
+- After the tests has been run, relay can be turned off
+- Return to DAFT on the PC host
+PC host DAFT:
+- Rename all the log files with 'test_' prefix
+- DAFT run is done
 # 2. Creating DAFT setup
 Fewest mandatory steps to create DAFT setup with one device under test (DUT) and BeagleBone Black (BBB):
 
@@ -183,9 +227,9 @@ Choose a workspace directory that BBB will use to get the image to flash and wri
 sudo vim /etc/exports
 ```
 <pre>
-<b>/your/workspace</b> 192.168.0.0/16(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
-/daft/support_img 192.168.0.0/16(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
-/daft/bbb_fs 192.168.0.0/16(crossmnt,ro,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+<b>/your/workspace</b> 192.168.30.0/24(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+/daft/support_img 192.168.30.0/24(crossmnt,rw,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
+/daft/bbb_fs 192.168.30.0/24(crossmnt,ro,root_squash,anonuid=<b>1001</b>,anongid=<b>100</b>,sync,no_subtree_check)
 </pre>
 Put changes in effect and restart and enable nfs-kernel-server:
 ```
@@ -226,7 +270,7 @@ sudo umount /tmp_daft; sudo rmdir /tmp_daft
 ### 2.4.3 Setting BeagleBone Black to boot from NFS
 Setting BBB to boot from NFS is done by changing `/uEnv.txt` file contents on a BBB image to this:
 ```
-bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.9-ti-r25; tftp0x80000000 bbb_fs/boot/dtbs/4.4.9-ti-r25/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
+bootcmd=setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs nfsroot=${serverip}:/daft/bbb_fs,vers=3 ro ip=${ipaddr}; tftp 0x81000000 bbb_fs/boot/vmlinuz-4.4.30-ti-r64; tftp 0x80000000 bbb_fs/boot/dtbs/4.4.30-ti-r64/am335x-boneblack.dtb; bootz 0x81000000 - 0x80000000
 uenvcmd=boot
 ```
 You can use the default factory image inside the BBB or flash a working BBB image with U-Boot to SD card. If you want to use the image inside BBB just boot it and use [USB-serial cable](#usb-serial), SSH or monitor and keyboard to change the file.
@@ -252,7 +296,7 @@ cd; git clone https://github.com/01org/DAFT.git
 Install Python3 setuptools and the server side software:
 ```
 sudo apt install python3-setuptools
-cd DAFT/server; sudo python3 setup.py install
+cd DAFT/pc_host; sudo python3 setup.py install
 ```
 
 Change DAFT configuration file to use your [previously chosen](#234-nfs-server) workspace directory instead of **/home/tester/**:
@@ -265,7 +309,7 @@ workspace_nfs_path = <b>/home/tester/</b>
 bbb_fs_path = /daft/bbb_fs/
 </pre>
 
-Update AFT inside BBB filesystem:
+Now you can update both DAFT on the PC and AFT on the BBB filesystem with:
 ```
 cd ~/DAFT; daft --update
 ```
@@ -443,7 +487,9 @@ git clone https://github.com/01org/DAFT.git
 cd DAFT/testing_harness
 python3 setup.py install
 cd
-cp DAFT/testing_harness_image_extras/initialize_testing_harness/initialize_testing_harness.sh ~/
+cp DAFT/testing_harness_image_extras/initialize_testing_harness/initialize_testing_harness.sh /usr/bin/
+cp DAFT/testing_harness_image_extras/initialize_testing_harness/initialize_testing_harness.service /etc/systemd/system/
+ln -s /etc/systemd/system/initialize_testing_harness.service  /etc/systemd/system/multi-user.target.wants/
 cp DAFT/testing_harness_image_extras/watchdog/watchdog.py /usr/bin/watchdog
 cp DAFT/testing_harness_image_extras/watchdog/watchdog.service /etc/systemd/system/
 cp -r DAFT/testing_harness_image_extras/kbsequences /root/
@@ -456,8 +502,6 @@ iptables -t nat -A POSTROUTING --out-interface eth0 -j MASQUERADE
 iptables -A FORWARD --in-interface usb0 -j ACCEPT
 iptables-save > /etc/iptables.rules
 cp -r /var/ /_var
-vim /etc/rc.local
-    /root/initialize_testing_harness.sh # Add this line to the file before 'exit 0'
 vim /etc/sysctl.conf
     net.ipv4.ip_forward = 1 # Add this line to the file
 vim /etc/network/interfaces
@@ -528,7 +572,7 @@ DAFT commandline interface options:
 * **dut**: Type of DUT to flash. Should be one from the `/etc/daft/devices.cfg`.
 * **image_file**: Image file to flash to the DUT.
 * **--record**: Record serial output from DUT.
-* **--update**: Update AFT to the BBB filesystem. This should be ran while being on the root DAFT repository directory.
+* **--update**: Update AFT on the BBB filesystem and DAFT on the PC. This should be ran while being on the root DAFT repository directory and with root permission.
 
 ### 4.3 AFT settings
 AFT settings are located in `/etc/daft/daft.cfg` and on default are:
