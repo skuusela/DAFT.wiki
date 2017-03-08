@@ -6,24 +6,30 @@
     * 1.2.1 [Detailed DAFT run](#121-detailed-daft-run)
 2. [Creating DAFT setup](#2-creating-daft-setup)
     * 2.1 [Required hardware](#21-required-hardware)
-    * 2.2 [Setting up BeagleBone Black filesystem on the PC](#22-setting-up-beaglebone-black-filesystem-on-the-pc)
+    * 2.2 [Setting up BeagleBone Black filesystem on the PC]
+          (#22-setting-up-beaglebone-black-filesystem-on-the-pc)
     * 2.3 [Configuring Ubuntu PC](#23-configuring-ubuntu-pc)
         * 2.3.1 [Secondary network interface](#231-secondary-network-interface)
         * 2.3.2 [Dnsmasq](#232-dnsmasq)
         * 2.3.3 [TFTP server](#233-tftp-server)
         * 2.3.4 [NFS server](#234-nfs-server)
     * 2.4 [Configuring BeagleBone Black](#24-configuring-beaglebone-black)
-        * 2.4.1 [Changing BBB filesystem permissions](#241-changing-bbb-filesystem-permissions)
-        * 2.4.2 [Changing NFS workspace that BBB and DUT support image will mount](#242-changing-nfs-workspace-that-bbb-and-dut-support-image-will-mount)
-        * 2.4.3 [Setting BeagleBone Black to boot from NFS](#243-setting-beaglebone-black-to-boot-from-nfs)
-    * 2.5 [Install and configure DAFT software](#25-install-and-configure-daft-software)
+        * 2.4.1 [Changing BBB filesystem permissions]
+          (#241-changing-bbb-filesystem-permissions)
+        * 2.4.2 [Changing NFS workspace that BBB and DUT support image will mount]
+         (#242-changing-nfs-workspace-that-bbb-and-dut-support-image-will-mount)
+        * 2.4.3 [Setting BeagleBone Black to boot from NFS]
+          (#243-setting-beaglebone-black-to-boot-from-nfs)
+    * 2.5 [Install and configure DAFT software]
+      (#25-install-and-configure-daft-software)
     * 2.6 [Setting up relay](#26-setting-up-relay)
     * 2.7 [Connecting hardware](#27-connecting-hardware)
     * 2.8 [Setting up DUT](#28-setting-up-dut)
     * 2.9 [Using DAFT](#29-using-daft)
     * 2.10 [Adding more devices](#210-adding-more-devices)
 3. [Creating BeagleBone Black filesystem](#3-creating-beaglebone-black-filesystem)
-4. [DAFT and AFT settings and commandline interface](#4-daft-and-aft-settings-and-commandline-interface)
+4. [DAFT and AFT settings and commandline interface]
+   (#4-daft-and-aft-settings-and-commandline-interface)
     * 4.1 [DAFT settings](#41-daft-settings)
     * 4.2 [DAFT commandline interface](#42-daft-commandline-interface)
     * 4.3 [AFT settings](#43-aft-settings)
@@ -37,7 +43,12 @@
 ![](readme_pictures/daft_setup.jpg)
 _DAFT hardware setup._
 
-DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and testing of an OS image on a real device. Its goal is to both standardize and simplify the testing on a variety of devices, while keeping minimal the cost and the complexity of the setup. In particular, it strives to use only inexpensive off-the shelf hardware components and to keep one single configuration that can be used by both large testing farms and individual testers/developers.
+DAFT (Distributed Automatic Flasher Tester) is a tool for automated flashing and
+testing of an OS image on a real device. Its goal is to both standardize and
+simplify the testing on a variety of devices, while keeping minimal the cost and
+the complexity of the setup. In particular, it strives to use only inexpensive
+off-the shelf hardware components and to keep one single configuration that can
+be used by both large testing farms and individual testers/developers.
 
 ## 1.1 DAFT setup
 DAFT setup consists of a PC, Beaglebone black(s) (BBB) and device(s) under test (DUT). Role of the BBB is to control the DUT so flashing and testing can be done. Every DUT in the setup needs one BBB to control it. BBB has the ability to emulate keyboard, mass storage and ethernet device at the same time through one USB OTG port. It also has different kinds of input/output pins like GPIO and I2C which enables lots of possibilities with testing. For example at the time of writing GPIO pins are used to control a relay that is used to turn the DUT on/off. Role of the PC is to control the BBBs and to provide them the image to be flashed and tested. PC also provides BBBs the filesystem that they boot from using NFS and TFTP.
@@ -320,7 +331,7 @@ bbb_fs_path = /daft/bbb_fs/
 
 Now you can update both DAFT on the PC and AFT on the BBB filesystem with:
 ```
-cd ~/DAFT; daft --update
+cd ~/DAFT; sudo daft --update
 ```
 Finally change `/etc/daft/lockfiles` owner to your DAFT user:
 <pre>
@@ -331,7 +342,7 @@ sudo chown <b>user</b>:<b>group</b> /etc/daft/lockfiles
 ![](readme_pictures/relay_and_cable.jpg)
 _Relay with extension cable hooked up._
 
-First cut the DC plug extension cable in half from the middle (or power supplys one if you don't mind cutting it). At least some cables had trouble if they weren't cut short so it's recommended to shorten the cables first. Then solder the ground lines back together and use tape or heat shrink tube to cover it. Then solder or screw the DC line cables to the relay. If the relay has screw holes it's recommended to solder small tin beads to the cable ends and flatten them with pliers to get better contact. On default it's expected that the relay is normally closed but this can be changed by changing _gpio_cutter_on_ and _gpio_cutter_off_ values:
+First cut the DC plug extension cable in half from the middle (or power supplys one if you don't mind cutting it). At least some cables had trouble if they weren't cut short so it's recommended to shorten the cables first. Then solder the ground lines back together and use tape or heat shrink tube to cover it. Then solder or screw the DC line cables to the relay. If the relay has screw holes it's recommended to solder small tin beads to the cable ends and flatten them with pliers to get better contact. On default it's expected that the relay is normally closed (DUT is powered on) but this can be changed by changing _gpio_cutter_on_ and _gpio_cutter_off_ values:
 <pre>
 sudo vim /daft/bbb_fs/etc/aft/devices/platform.cfg
 </pre>
@@ -422,7 +433,7 @@ Flash and test an image while recording serial output:
 daft minnowboard yocto-image.dsk --record
 ```
 
-For more info about using DAFT and its settings check [DAFT and AFT settings and commandline interface](#4-daft-and-aft-settings-and-commandline-interface). If flashing or entering test mode fails DAFT will blacklist the BBB used by locking the device until `/etc/daft/lockfiles/<device>` is emptied or removed. Also be aware that BBB has a watchdog that checks periodically if it has connection to the _192.168.30.1_ server and also if sshd and dnsmasq services are running. If it doesn't it will automatically reboot BBB. Removing the watchdog can be done by:
+For more info about using DAFT and its settings check [DAFT and AFT settings and commandline interface](#4-daft-and-aft-settings-and-commandline-interface) section. If flashing or entering test mode fails DAFT will blacklist the BBB used by locking the device until `/etc/daft/lockfiles/<device>` is emptied or removed. Also be aware that BBB has a watchdog that checks periodically if it has connection to the _192.168.30.1_ server and also if sshd and dnsmasq services are running. If it doesn't it will automatically reboot BBB. Removing the watchdog can be done by:
 ```
 rm /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
 ```
@@ -496,13 +507,14 @@ git clone https://github.com/01org/DAFT.git
 cd DAFT/testing_harness
 python3 setup.py install
 cd
+cp DAFT/testing_harness_image_extras/initialize_testing_harness/stop_libcomposite.sh /usr/bin/
 cp DAFT/testing_harness_image_extras/initialize_testing_harness/initialize_testing_harness.sh /usr/bin/
 cp DAFT/testing_harness_image_extras/initialize_testing_harness/initialize_testing_harness.service /etc/systemd/system/
 ln -s /etc/systemd/system/initialize_testing_harness.service  /etc/systemd/system/multi-user.target.wants/
 cp DAFT/testing_harness_image_extras/watchdog/watchdog.py /usr/bin/watchdog
 cp DAFT/testing_harness_image_extras/watchdog/watchdog.service /etc/systemd/system/
 cp -r DAFT/testing_harness_image_extras/kbsequences /root/
-chmod +x initialize_testing_harness.sh
+chmod +x /usr/bin/initialize_testing_harness.sh
 chmod +x /usr/bin/watchdog
 mkdir support_image /ramdisk /config .ssh workspace
 systemctl enable dnsmasq
@@ -521,7 +533,7 @@ vim /etc/network/interfaces
     iface eth0 inet dhcp
 vim /etc/dnsmasq.conf
     # Remove everything but have these lines
-    dhcp-range=192.168.7.2,192.168.7.254,10m
+    dhcp-range=192.168.7.2,192.168.7.2,10m
     interface=usb0
 vim /etc/fstab
     # Remove everything but have these lines
@@ -587,7 +599,7 @@ DAFT commandline interface options:
 * **--noblacklisting**: If flashing or testing fails don't blacklist the device.
 
 ### 4.3 AFT settings
-AFT settings are located in `/etc/daft/daft.cfg` and on default are:
+AFT settings are located on the BBB filesystem in `/etc/aft/aft.cfg` and on default are:
 ```
 [aft]
 lock_file = /var/lock/
