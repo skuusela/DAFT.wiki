@@ -31,7 +31,7 @@
     * 3.4 [AFT commandline interface](#34-aft-commandline-interface)
 4. [Creating BeagleBone Black filesystem](#4-creating-beaglebone-black-filesystem)
 5. [Creating support image for DUT](#5-creating-support-image-for-dut)
-    * 5.1 [Ubuntu for PC like devices](#31-ubuntu-for-pc-like-devices)
+    * 5.1 [Ubuntu for PC like devices](#51-ubuntu-for-pc-like-devices)
 6. [Troubleshooting](#6-troubleshooting)
     * 6.1 [Beaglebone Black booting](#61-beaglebone-black-booting)
 
