@@ -846,9 +846,55 @@ setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs 
 ### 5.1 Ubuntu for PC like devices
 
 Support image made using this guide should work for any PC like devices but
-has only been tested with Minnowboard Turbot and Joule. First download Ubuntu
-server [16.04 LTS](https://www.ubuntu.com/download/server).
+has only been tested with Minnowboard Turbot and Joule. Two USB-sticks, USB hub,
+keyboard, USB-ethernet dongle, monitor and Joule was used when writing this 
+guide. First download 
+[Ubuntu server 16.04.2 LTS](https://www.ubuntu.com/download/server). Ubuntu
+server is used as it's basically normal Ubuntu without graphical interface. Copy
+it to a USB-stick with `dd` (change **X** to match your USB-stick):
+<pre>
+sudo dd if=ubuntu-16.04.2-server-amd64.iso of=/dev/sd<b>X</b> bs=8M status=progress
+sync
+</pre>
 
+Connect USB hub, USB-sticks, keyboard and monitor to the DUT. Boot the DUT using
+the USB-stick with the Ubuntu server. Select install Ubuntu server. When
+installing it, you can choose whatever region, keyboard layout, user and
+password you like. Don't encrypt home directory. Select manual partitioning
+when you get to the partitioning section. Select your other USB-stick and create
+empty partition table on it. Then create new bootable EFI partition with size of
+512 MB. Then create EXT4 root partition with size of 2.5 GB. Then continue with
+the installation and ignore the warning about no swap partition. When asked you
+can leave proxy setting empty for now and also select no automatic updates. When
+choosing what software to install, only select OpenSSH server (note that space
+selects software and enter continues the install). Then you should be done with
+the install.
+
+Boot the newly installed Ubuntu as root and change `/etc/default/grub` to stop 
+network interfaces getting renamed:
+```
+vim /etc/default/grub
+```
+```
+GRUB_CMDLINE_LINUX="net.ifnames=0"
+```
+```
+update-grub
+```
+
+Then configure eth0 and usb0 in `/etc/network/interfaces`:
+```
+vim /etc/network/interfaces
+```
+```
+auto eth0
+allow-hotplug eth0
+iface eth0 inet dhcp
+
+auto usb0
+allow-hotplug usb0
+iface usb0 inet dhcp
+```
 ## 6. Troubleshooting
 
 ### 6.1 Beaglebone Black booting
