@@ -847,8 +847,8 @@ setenv autoload no; dhcp; setenv bootargs console=ttyO0,115200n8, root=/dev/nfs 
 
 Support image made using this guide should work for any PC like devices but
 has only been tested with Minnowboard Turbot and Joule. Two USB-sticks, USB hub,
-keyboard, USB-ethernet dongle, monitor and Joule was used when writing this 
-guide. First download 
+keyboard, USB-ethernet dongle, monitor and Joule was used when writing this
+guide. First download
 [Ubuntu server 16.04.2 LTS](https://www.ubuntu.com/download/server). Ubuntu
 server is used as it's basically normal Ubuntu without graphical interface. Copy
 it to a USB-stick with `dd` (change **X** to match your USB-stick):
@@ -870,12 +870,13 @@ choosing what software to install, only select OpenSSH server (note that space
 selects software and enter continues the install). Then you should be done with
 the install.
 
-Boot the newly installed Ubuntu as root and change `/etc/default/grub` to stop 
+Boot the newly installed Ubuntu as root and change `/etc/default/grub` to stop
 network interfaces getting renamed:
 ```
 vim /etc/default/grub
 ```
 ```
+# Change this line
 GRUB_CMDLINE_LINUX="net.ifnames=0"
 ```
 ```
@@ -887,6 +888,7 @@ Then configure eth0 and usb0 in `/etc/network/interfaces`:
 vim /etc/network/interfaces
 ```
 ```
+# Add these lines
 auto eth0
 allow-hotplug eth0
 iface eth0 inet dhcp
@@ -895,6 +897,49 @@ auto usb0
 allow-hotplug usb0
 iface usb0 inet dhcp
 ```
+
+Now use `reboot` and boot the Ubuntu again as root user. Set up
+proxy settings if you need to:
+```
+export http_proxy=http://your.proxy.com:port
+export https_proxy=http://your.proxy.com:port
+```
+
+Then install bmap-tools and nfs-common:
+```
+apt update
+apt install bmap-tools nfs-common
+```
+
+Edit sshd settings:
+```
+vim /etc/ssh/sshd_config
+```
+```
+# Change this line
+PermitRootLogin yes
+# Add this line
+UseDNS no
+```
+
+Make some directories and files:
+```
+mkdir -p /mnt/img_data_nfs /mnt/super_target_root /mnt/target_root
+mkdir /.ssh/
+touch /.ssh/authorized_keys
+```
+
+Add nfs mount option to `/etc/fstab` and mount root as read-only:
+```
+vim /etc/fstab
+```
+<pre>
+# Change this line to include ro
+UUID=0b225574-0443-481b-ba4c-0f098441364a / ext4 <b>ro</b>,errors=remount-ro 0 1
+
+192.168.30.1:/home/tester /mnt/img_data_nfs nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
+</pre>
+
 ## 6. Troubleshooting
 
 ### 6.1 Beaglebone Black booting
