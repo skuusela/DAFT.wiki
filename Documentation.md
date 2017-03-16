@@ -205,11 +205,10 @@ filesystem to make them work.
 
 ## 2.2 Setting up BeagleBone Black filesystem on the PC
 
-TODO: Make guide for making DUT support image which is also needed for the system
-
-Make BBB filesystem from [scratch](#3-creating-beaglebone-black-filesystem) or
-download ready made one. To download ready made BBB filesystem and extract it to
-root use these commands:
+Make [BBB filesystem](#4-creating-beaglebone-black-filesystem) and
+[support image](#5-creating-support-image-for-dut) for DUT from scratch or
+download already made one. To download ready made BBB filesystem and extract it
+to root use these commands:
 ```
 cd /
 sudo wget address-to-bbb-fs
@@ -557,13 +556,13 @@ daft minnowboard yocto-image.dsk --record
 ```
 
 For more info about using DAFT and its settings check
-[DAFT and AFT settings and commandline interface]
-(#4-daft-and-aft-settings-and-commandline-interface) section. If flashing or
-entering test mode fails DAFT will blacklist the BBB used by locking the device
-until `/etc/daft/lockfiles/<device>` is emptied or removed. Also be aware that BBB
-has a watchdog that checks periodically if it has connection to the _192.168.30.1_
-server and also if sshd and dnsmasq services are running. If it doesn't it will
-automatically reboot BBB. Removing the watchdog can be done by:
+[DAFT and AFT settings and commandline interface](#3-daft-and-aft-settings-and-commandline-interface)
+section. If flashing or entering test mode fails DAFT will blacklist the BBB
+used by locking the device until `/etc/daft/lockfiles/<device>` is emptied or
+removed. Also be aware that BBB has a watchdog that checks periodically if it
+has connection to the _192.168.30.1_ server and also if sshd and dnsmasq
+services are running. If it doesn't it will automatically reboot BBB. Removing
+the watchdog can be done by:
 ```
 rm /daft/bbb_fs/etc/systemd/system/multi-user.target.wants/watchdog.service
 ```
@@ -908,7 +907,7 @@ export https_proxy=http://your.proxy.com:port
 Then install bmap-tools and nfs-common:
 ```
 apt update
-apt install bmap-tools nfs-common
+apt install bmap-tools nfs-common parted
 ```
 
 Edit sshd settings:
@@ -934,11 +933,49 @@ Add nfs mount option to `/etc/fstab` and mount root as read-only:
 vim /etc/fstab
 ```
 <pre>
-# Change this line to include ro
+# Change this line to include <b>ro</b>
 UUID=0b225574-0443-481b-ba4c-0f098441364a / ext4 <b>ro</b>,errors=remount-ro 0 1
-
+# Add this line
 192.168.30.1:/home/tester /mnt/img_data_nfs nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
 </pre>
+
+Now the image should be ready and you can `poweroff` the device and remove the
+USB-stick. Then connect the USB-stick to your PC and use `fdisk` to check the
+partitions (change **X** to match your USB-stick):
+<pre>
+sudo fdisk -l dev/sd<b>X</b>
+</pre>
+<pre>
+Disk /dev/sdg: 14.9 GiB, 16022241280 bytes, 31293440 sectors
+Units: sectors of 1 * 512 = <b>512 bytes</b>
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 98662738-D145-45FE-82BB-CA80AE5073A2
+
+Device      Start     End Sectors  Size Type
+/dev/sdg1    2048  999423  997376  487M EFI System
+/dev/sdg2  999424 <b>5881855</b> 4882432  2.3G Linux filesystem
+</pre>
+
+Notice the unit size and end block of the last partition. Then use `dd` to copy
+the image from the USB-stick. Use the previous numbers but add 100 to end
+block number so we get some extra space for rewriting backup GPT partition
+table:
+<pre>
+sudo dd if=/dev/sd<b>X</b> of=ubuntu_support.img bs=<b>512</b> count=<b>5881955</b>
+</pre>
+
+Then fix the image by rewriting the backup GPT partition table:
+```
+sudo gdisk ubuntu_support.img
+
+Command (? for help): x
+Expert command (? for help): w
+Do you want to proceed? (Y/N): Y
+```
+
+Now you should have a nice small working support image to use with DAFT.
 
 ## 6. Troubleshooting
 
