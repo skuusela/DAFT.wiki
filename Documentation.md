@@ -353,10 +353,27 @@ sudo vim /daft/bbb_fs/etc/fstab
 192.168.30.1:<b>/home/tester/</b> /root/workspace nfs rsize=8192,wsize=8192,timeo=14,intr,nolock,auto
 </pre>
 
-Then change DUT support image to also use it:
+Then change DUT support image to also use it. Use `fdisk` to check partitions
+and use the values from it for the `mount` offset value (multiply unit size
+and end block eg. 512*1050624):
+```
+sudo fdisk -l /daft/support_img/support.img
+```
+<pre>
+Disk support.img: 7,2 GiB, 7746879488 bytes, 15130624 sectors
+Units: sectors of 1 * 512 =<b>512 bytes</b>
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 891A46A3-0ACF-42D6-8009-9024012A0EAD
+
+Device                 Start     End Sectors  Size Type
+working_support.img1    2048 1050623 1048576  512M EFI System
+working_support.img2 <b>1050624</b> 6983679 5933056  2,8G Linux filesystem
+</pre>
 <pre>
 sudo mkdir /tmp_daft
-sudo mount -o loop,offset=537919488 /daft/support_img/support.img /tmp_daft
+sudo mount -o loop,offset=<b>537919488</b> /daft/support_img/support.img /tmp_daft
 sudo vim /tmp_daft/etc/fstab
 </pre>
 <pre>
@@ -869,9 +886,10 @@ choosing what software to install, only select OpenSSH server (note that space
 selects software and enter continues the install). Then you should be done with
 the install.
 
-Boot the newly installed Ubuntu as root and change `/etc/default/grub` to stop
+Boot the newly installed Ubuntu, login and change `/etc/default/grub` to stop
 network interfaces getting renamed:
 ```
+sudo su
 vim /etc/default/grub
 ```
 ```
@@ -882,32 +900,34 @@ GRUB_CMDLINE_LINUX="net.ifnames=0"
 update-grub
 ```
 
-Then configure eth0 and usb0 in `/etc/network/interfaces`:
-```
-vim /etc/network/interfaces
-```
-```
-# Add these lines
-auto eth0
-allow-hotplug eth0
-iface eth0 inet dhcp
-
-auto usb0
-allow-hotplug usb0
-iface usb0 inet dhcp
-```
-
-Now use `reboot` and boot the Ubuntu again as root user. Set up
-proxy settings if you need to:
+Now use `reboot` to reboot the Ubuntu. After reboot set up proxy settings if
+you need to:
 ```
 export http_proxy=http://your.proxy.com:port
 export https_proxy=http://your.proxy.com:port
 ```
 
-Then install bmap-tools and nfs-common:
+Change to root and use `dhclient` to connect to internet:
+```
+sudo su
+dhclient eth0
+```
+
+Then install bmap-tools, nfs-common and parted:
 ```
 apt update
 apt install bmap-tools nfs-common parted
+```
+
+Configure usb0 in `/etc/network/interfaces`:
+```
+vim /etc/network/interfaces
+```
+```
+# Add these lines
+auto usb0
+allow-hotplug usb0
+iface usb0 inet dhcp
 ```
 
 Edit sshd settings:
@@ -926,6 +946,13 @@ Make some directories and files:
 mkdir -p /mnt/img_data_nfs /mnt/super_target_root /mnt/target_root
 mkdir /.ssh/
 touch /.ssh/authorized_keys
+```
+
+Change `/boot/efi/EFI` directory as Minnowboard on default looks for boot files
+from `/boot/efi/EFI/BOOT`:
+```
+cp -r /boot/efi/EFI/ubuntu /boot/efi/EFI/BOOT
+mv /boot/efi/EFI/BOOT/grubx64.efi /boot/efi/EFI/BOOT/bootx64.efi
 ```
 
 Add nfs mount option to `/etc/fstab` and mount root as read-only:
@@ -975,7 +1002,9 @@ Expert command (? for help): w
 Do you want to proceed? (Y/N): Y
 ```
 
-Now you should have a nice small working support image to use with DAFT.
+Now you should have a nice small working support image to use with DAFT. The
+support image should be placed to `/daft/support_img/` and named as
+_support.img_.
 
 ## 6. Troubleshooting
 
